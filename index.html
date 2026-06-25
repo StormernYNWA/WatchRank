@@ -1,0 +1,6607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WatchRank</title>
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, #2b1748, transparent 35%),
+        radial-gradient(circle at top right, #173b4d, transparent 35%),
+        #0d0d0f;
+      color: white;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: rgba(20, 20, 24, 0.9);
+      padding: 22px 35px;
+      border-bottom: 1px solid #333;
+      display: grid;
+      grid-template-columns: 180px 1fr 180px;
+      align-items: center;
+    }
+
+    .menu-button {
+      width: 46px;
+      height: 42px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+    }
+
+    .header-center {
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 38px;
+      letter-spacing: 1px;
+    }
+
+    .tagline {
+      color: #b9b9c7;
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
+
+    .account-area {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .top-button,
+    .small-button,
+    .auth-submit-button {
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .top-button {
+      padding: 10px 15px;
+    }
+
+    .small-button {
+      padding: 10px 14px;
+      white-space: nowrap;
+    }
+
+    .logout-button {
+      padding: 9px 12px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background-color: #1f1f25;
+      color: white;
+      cursor: pointer;
+    }
+
+    .username-display {
+      color: #ffd700;
+      font-weight: bold;
+    }
+
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.55);
+      display: none;
+      z-index: 9990;
+    }
+
+    .sidebar-overlay.show {
+      display: block;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 100vh;
+      width: 280px;
+      background-color: #121216;
+      border-right: 1px solid #333;
+      transform: translateX(-100%);
+      transition: transform 0.25s ease;
+      z-index: 9991;
+      padding: 22px;
+      box-sizing: border-box;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.6);
+    }
+
+    .sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .sidebar-top h2 {
+      margin: 0;
+      color: #ffd700;
+    }
+
+    .close-sidebar-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    .sidebar-link {
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      margin-bottom: 10px;
+      border: 1px solid #333;
+      border-radius: 12px;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .sidebar-link:hover {
+      background-color: #292935;
+    }
+
+    .sidebar-link.active {
+      background: linear-gradient(90deg, rgba(124, 58, 237, 0.75), rgba(37, 99, 235, 0.75));
+      border-color: transparent;
+      font-weight: bold;
+    }
+
+    main {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 25px 35px;
+    }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .page-title,
+    .rate-section,
+    .panel {
+      background-color: rgba(18, 18, 22, 0.92);
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 25px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .page-title h2,
+    .rate-section h2,
+    .panel h2 {
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .page-title p,
+    .panel p {
+      color: #aaa;
+    }
+
+    .profile-header {
+      display: none;
+    }
+
+    .profile-header-main,
+    .profile-heading-row,
+    .account-user,
+    .profile-name-row,
+    .review-title-line,
+    .heading-with-avatar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .profile-header-main {
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .profile-heading-row h2,
+    .profile-name-row h3,
+    .review-title-line span,
+    .heading-with-avatar span {
+      min-width: 0;
+    }
+
+    .profile-heading-row h2 {
+      margin: 0;
+    }
+
+    .avatar {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(135deg, #7c3aed, #2563eb);
+      color: white;
+      font-weight: bold;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+
+    .avatar-small {
+      width: 30px;
+      height: 30px;
+      font-size: 13px;
+    }
+
+    .avatar-medium {
+      width: 42px;
+      height: 42px;
+      font-size: 16px;
+    }
+
+    .avatar-large {
+      width: 88px;
+      height: 88px;
+      font-size: 34px;
+    }
+
+    .avatar-upload-panel {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-message {
+      color: #aaa;
+      font-size: 13px;
+      min-height: 18px;
+    }
+
+    .avatar-message.error {
+      color: #ffb4b4;
+    }
+
+    .avatar-message.success {
+      color: #86efac;
+    }
+
+    .avatar-remove-button {
+      padding: 9px 12px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background-color: #1f1f25;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .avatar-remove-button:hover {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+
+
+    .avatar-crop-modal {
+      width: 430px;
+      max-width: 92vw;
+      background-color: #15151b;
+      border: 1px solid #444;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .avatar-crop-modal p {
+      color: #aaa;
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .avatar-crop-preview-wrap {
+      width: 320px;
+      height: 320px;
+      max-width: 100%;
+      margin: 18px auto;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.25);
+      background-color: #0f0f14;
+      position: relative;
+      cursor: grab;
+      box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.02);
+    }
+
+    .avatar-crop-preview-wrap:active {
+      cursor: grabbing;
+    }
+
+    #avatar-crop-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .avatar-crop-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .avatar-crop-controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #ddd;
+      font-size: 14px;
+    }
+
+    .avatar-crop-controls input[type="range"] {
+      width: 100%;
+      accent-color: #7c3aed;
+    }
+
+    .avatar-crop-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .secondary-button {
+      padding: 10px 14px;
+      border: 1px solid #444;
+      border-radius: 10px;
+      background-color: #1f1f25;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .secondary-button:hover {
+      background-color: #292935;
+    }
+
+
+    .profile-stats {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background-color: #1f1f25;
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 12px 16px;
+    }
+
+    .stat-box strong {
+      color: #ffd700;
+      font-size: 20px;
+    }
+
+    .clickable-stat {
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .clickable-stat:hover {
+      transform: translateY(-1px);
+      border-color: rgba(255, 215, 0, 0.45);
+    }
+
+    .no-profile-message {
+      background-color: rgba(80, 30, 30, 0.35);
+      border: 1px solid rgba(255, 100, 100, 0.25);
+      border-radius: 12px;
+      padding: 15px;
+      color: #ffb4b4;
+      margin-bottom: 25px;
+      text-align: center;
+    }
+
+    .search-area {
+      position: relative;
+    }
+
+    #title-search,
+    #user-search {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 15px;
+    }
+
+    .suggestions {
+      position: absolute;
+      width: 100%;
+      background-color: #1a1a20;
+      border: 1px solid #444;
+      border-radius: 8px;
+      margin-top: 6px;
+      overflow: hidden;
+      z-index: 100;
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 11px;
+      cursor: pointer;
+      border-bottom: 1px solid #333;
+    }
+
+    .suggestion-item:hover {
+      background-color: #292935;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-title {
+      font-weight: bold;
+    }
+
+    .suggestion-meta {
+      color: #aaa;
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .user-suggestion-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      cursor: default;
+    }
+
+    .user-suggestion-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .follow-button {
+      border: none;
+      border-radius: 999px;
+      padding: 8px 13px;
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .follow-button.following {
+      background: #263326;
+      border: 1px solid rgba(134, 239, 172, 0.45);
+      color: #86efac;
+      cursor: pointer;
+    }
+
+    .follow-button.following:hover {
+      background: #3a2020;
+      border-color: rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+
+    .selected-title {
+      margin-top: 15px;
+      color: #ffd700;
+      font-weight: bold;
+      display: none;
+    }
+
+    .rating-form {
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .rating-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #ddd;
+      font-size: 14px;
+    }
+
+    .rating-form input {
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 15px;
+    }
+
+    .overall-input {
+      grid-column: 1 / -1;
+    }
+
+    #save-rating-button {
+      display: none;
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .rankings-container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 35px;
+      width: 100%;
+    }
+
+    .ranking-column {
+      background-color: rgba(18, 18, 22, 0.92);
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 15px;
+      height: 75vh;
+      overflow-y: auto;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .ranking-column h2 {
+      margin-top: 0;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #333;
+      position: sticky;
+      top: 0;
+      background-color: #121216;
+      z-index: 10;
+    }
+
+    .empty-message {
+      color: #888;
+      font-style: italic;
+      margin-top: 15px;
+    }
+
+    .rank-card {
+      background-color: rgba(28, 28, 34, 0.95);
+      border: 1px solid #383842;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+      cursor: pointer;
+    }
+
+    .rank-card:hover {
+      border-color: rgba(255, 215, 0, 0.35);
+      background-color: rgba(34, 34, 42, 0.95);
+    }
+
+    .rank-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      align-items: flex-start;
+    }
+
+    .rank-number {
+      color: #ffd700;
+      font-size: 18px;
+      font-weight: bold;
+      margin: 0 0 6px 0;
+    }
+
+    .title {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .meta {
+      color: #aaa;
+      margin: 5px 0 0 0;
+      font-size: 14px;
+    }
+
+    .average-score {
+      color: #ffd700;
+      font-size: 24px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .aspects {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .hidden-details {
+      display: none;
+    }
+
+    .hidden-details.open {
+      display: grid;
+    }
+
+    .aspect {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+      min-height: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .aspect span:last-child {
+      font-weight: bold;
+    }
+
+    .story { background-color: rgba(100, 70, 180, 0.22); }
+    .characters { background-color: rgba(60, 160, 110, 0.20); }
+    .acting { background-color: rgba(190, 80, 80, 0.20); }
+    .visuals { background-color: rgba(70, 140, 210, 0.20); }
+    .rewatchability { background-color: rgba(210, 140, 55, 0.20); }
+    .music { background-color: rgba(180, 80, 180, 0.20); }
+
+    .overall {
+      background-color: rgba(230, 190, 70, 0.25);
+      grid-column: 1 / -1;
+    }
+
+    .following-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+    }
+
+    .follow-card {
+      background-color: rgba(28, 28, 34, 0.95);
+      border: 1px solid #383842;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      cursor: pointer;
+    }
+
+    .follow-card:hover {
+      border-color: rgba(255, 215, 0, 0.35);
+      background-color: rgba(34, 34, 42, 0.95);
+    }
+
+    .follow-card h3 {
+      margin: 0 0 10px 0;
+      color: #ffd700;
+    }
+
+    .follow-card p {
+      margin: 5px 0;
+      color: #cfcfe3;
+      font-size: 14px;
+    }
+
+    .follow-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .connection-actions {
+      margin-top: 16px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .feed-column {
+      height: 75vh;
+    }
+
+    .review-card-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .review-main {
+      min-width: 0;
+    }
+
+    .review-user-button {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: #1f1f25;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .review-user-button:hover {
+      border-color: rgba(255, 215, 0, 0.45);
+    }
+
+    .review-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      align-items: center;
+    }
+
+    .like-button {
+      padding: 8px 12px;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: #1f1f25;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .like-button:hover {
+      border-color: rgba(255, 90, 130, 0.65);
+      background-color: rgba(120, 30, 50, 0.35);
+    }
+
+    .like-button.liked {
+      background: linear-gradient(90deg, #e11d48, #be123c);
+      border-color: transparent;
+      color: white;
+    }
+
+    .like-count {
+      color: #cfcfe3;
+      font-size: 14px;
+    }
+
+    .comment-button {
+      padding: 8px 12px;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: #1f1f25;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .comment-button:hover {
+      border-color: rgba(96, 165, 250, 0.75);
+      background-color: rgba(37, 99, 235, 0.22);
+    }
+
+    .show-comments-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .show-comments-button {
+      border: none;
+      background: transparent;
+      color: #cfcfe3;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .show-comments-button:hover {
+      color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .show-comments-arrow {
+      display: inline-block;
+      margin-left: 6px;
+      transition: transform 0.15s ease;
+    }
+
+    .show-comments-button.open .show-comments-arrow {
+      transform: rotate(180deg);
+    }
+
+    .comments-section {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #333;
+      display: none;
+    }
+
+    .comments-section.open {
+      display: block;
+    }
+
+    .comments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .comment-item {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background-color: rgba(20, 20, 26, 0.75);
+      border: 1px solid #333;
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .comment-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .comment-top-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 4px;
+    }
+
+    .comment-username {
+      color: #ffd700;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .comment-time {
+      color: #8f8fa3;
+      font-size: 12px;
+    }
+
+    .comment-text {
+      color: #e7e7ef;
+      font-size: 14px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .delete-comment-button {
+      margin-left: auto;
+      border: none;
+      background: none;
+      color: #ff9a9a;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 0;
+    }
+
+    .delete-comment-button:hover {
+      text-decoration: underline;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+
+    .comment-form input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #444;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 14px;
+    }
+
+    .comment-form button {
+      padding: 10px 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #2563eb, #7c3aed);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .feed-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .follow-message {
+      color: #ffb4b4;
+      min-height: 20px;
+      margin-bottom: 0;
+    }
+
+    .follow-message.success {
+      color: #86efac;
+    }
+
+    .modal-background {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 9998;
+    }
+
+    .login-modal {
+      width: 380px;
+      max-width: 90vw;
+      background-color: #15151b;
+      border: 1px solid #444;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .modal-top h2 {
+      margin: 0;
+    }
+
+    .close-modal-button {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 26px;
+      cursor: pointer;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 15px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      border: 1px solid #444;
+      background-color: #1f1f25;
+      color: white;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      border: none;
+      font-weight: bold;
+    }
+
+    .auth-form {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-form.active {
+      display: flex;
+    }
+
+    .auth-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #ddd;
+      font-size: 14px;
+    }
+
+    .auth-form input {
+      padding: 11px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 15px;
+    }
+
+    .auth-submit-button {
+      padding: 12px;
+      background: linear-gradient(90deg, #16a34a, #22c55e);
+      font-size: 15px;
+    }
+
+    .auth-message {
+      min-height: 20px;
+      color: #ffb4b4;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .save-toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      width: 170px;
+      height: 125px;
+      background-color: rgba(22, 163, 74, 0.95);
+      color: white;
+      border-radius: 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      font-size: 18px;
+      font-weight: bold;
+      box-shadow: 0 0 35px rgba(22, 163, 74, 0.5);
+      text-align: center;
+    }
+
+    .save-toast.show {
+      display: flex;
+      animation: savePop 0.9s ease;
+    }
+
+    .checkmark {
+      font-size: 52px;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    @keyframes savePop {
+      0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+      80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+    }
+
+    @media (max-width: 900px) {
+      header {
+        grid-template-columns: 1fr;
+        gap: 15px;
+      }
+
+      .account-area {
+        justify-content: center;
+      }
+
+      .rankings-container,
+      .following-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .ranking-column {
+        height: auto;
+      }
+
+      .rating-form {
+        grid-template-columns: 1fr;
+      }
+
+      .profile-header-main {
+        align-items: flex-start;
+      }
+
+      .avatar-large {
+        width: 72px;
+        height: 72px;
+        font-size: 28px;
+      }
+    }
+
+
+    /* Feed review card redesign: centered card, side actions, comment panel, flip details */
+    .feed-review-card {
+      cursor: default;
+      overflow: visible;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 20px 0 30px;
+      margin-bottom: 24px;
+    }
+
+    .feed-review-card:hover {
+      background: transparent !important;
+      border-color: transparent !important;
+    }
+
+    .feed-review-layout {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 390px;
+      width: 100%;
+    }
+
+    .feed-review-center-area {
+      width: min(430px, 92vw);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      z-index: 2;
+    }
+
+    .feed-review-flip {
+      height: 350px;
+      perspective: 1200px;
+    }
+
+    .feed-review-flip-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transition: transform 0.5s ease;
+      transform-style: preserve-3d;
+    }
+
+    .feed-review-flip.flipped .feed-review-flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .feed-review-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border: 1px solid rgba(255, 215, 0, 0.28);
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.18), transparent 35%),
+        rgba(15, 15, 20, 0.98);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.25);
+      padding: 18px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .feed-review-back {
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    .feed-review-user-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .feed-review-user-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .feed-review-user-text {
+      min-width: 0;
+    }
+
+    .feed-review-username {
+      color: #ffd700;
+      font-weight: bold;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .feed-review-action-text {
+      color: #aaa;
+      font-size: 13px;
+      margin-top: 2px;
+    }
+
+    .feed-review-profile-button {
+      padding: 7px 10px;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: #1f1f25;
+      color: white;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+
+    .feed-review-profile-button:hover {
+      border-color: rgba(255, 215, 0, 0.5);
+    }
+
+    .feed-review-front-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 0 20px;
+    }
+
+    .feed-review-title-main {
+      font-size: 24px;
+      line-height: 1.15;
+      margin: 0 0 14px 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    .feed-review-score-main {
+      color: #ffd700;
+      font-size: 62px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+    }
+
+    .feed-review-meta-center {
+      color: #b9b9c7;
+      font-size: 14px;
+    }
+
+    .feed-flip-button {
+      align-self: center;
+      margin-top: auto;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: rgba(31, 31, 37, 0.9);
+      color: white;
+      cursor: pointer;
+      padding: 7px 16px;
+      font-weight: bold;
+    }
+
+    .feed-flip-button:hover {
+      border-color: rgba(124, 58, 237, 0.8);
+      background-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .feed-review-back-title {
+      margin: 0 0 12px 0;
+      color: #ffd700;
+      text-align: center;
+    }
+
+    .feed-rating-details {
+      grid-template-columns: 1fr 1fr;
+      margin-top: 0;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+
+    .feed-side-actions {
+      position: absolute;
+      left: calc(50% + 245px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      z-index: 3;
+    }
+
+    .feed-icon-button {
+      width: 56px;
+      height: 56px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      font-size: 22px;
+      line-height: 1;
+      margin: 0;
+    }
+
+    .feed-action-label {
+      color: #cfcfe3;
+      font-size: 12px;
+      text-align: center;
+      line-height: 1.25;
+      margin-bottom: 6px;
+    }
+
+    .feed-comments-panel {
+      position: absolute;
+      left: calc(50% + 350px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: 330px;
+      flex-shrink: 0;
+      margin-top: 0;
+      padding: 12px;
+      border-top: none;
+      border: 1px solid #333;
+      border-radius: 16px;
+      background-color: rgba(18, 18, 24, 0.98);
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 340px;
+      overflow: hidden;
+      z-index: 4;
+    }
+
+    .feed-comments-panel.open {
+      display: flex;
+      animation: commentsSlideIn 0.18s ease;
+    }
+
+    .feed-comments-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #ffd700;
+      font-weight: bold;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #333;
+    }
+
+    .feed-close-comments-button {
+      border: none;
+      background: none;
+      color: #aaa;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .feed-close-comments-button:hover {
+      color: white;
+    }
+
+    .feed-comments-panel .comments-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 0;
+      padding-right: 3px;
+    }
+
+    .feed-comments-panel .comment-form {
+      margin-top: auto;
+    }
+
+    @keyframes commentsSlideIn {
+      from { opacity: 0; transform: translateY(-50%) translateX(-8px); }
+      to { opacity: 1; transform: translateY(-50%) translateX(0); }
+    }
+
+    @media (max-width: 1150px) {
+      .feed-review-layout {
+        flex-direction: column;
+        align-items: center;
+        min-height: auto;
+        gap: 14px;
+      }
+
+      .feed-review-center-area {
+        width: min(430px, 100%);
+      }
+
+      .feed-review-flip {
+        height: 350px;
+      }
+
+      .feed-side-actions {
+        position: static;
+        transform: none;
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .feed-action-label {
+        margin-bottom: 0;
+        margin-right: 10px;
+      }
+
+      .feed-comments-panel {
+        position: static;
+        transform: none;
+        width: min(430px, 100%);
+        max-height: none;
+      }
+
+      @keyframes commentsSlideIn {
+        from { opacity: 0; transform: translateX(-8px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+    }
+
+
+
+    /* Fix feed sticky header + comment order layout */
+    #feed-content.feed-column {
+      position: relative;
+      overflow-y: auto;
+      background-color: rgba(18, 18, 22, 0.92);
+    }
+
+    #feed-content.feed-column h2 {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      margin: -15px -15px 18px -15px;
+      padding: 16px 15px 14px 15px;
+      background-color: #121216;
+      border-bottom: 1px solid #333;
+      box-shadow: 0 12px 18px rgba(18, 18, 22, 0.98);
+    }
+
+    #feed-list {
+      position: relative;
+      z-index: 1;
+      padding-top: 4px;
+    }
+
+    .feed-review-card,
+    .feed-review-layout,
+    .feed-review-center-area,
+    .feed-side-actions,
+    .feed-comments-panel {
+      z-index: auto;
+    }
+
+    .feed-comments-panel.open {
+      z-index: 20;
+    }
+
+
+
+    /* Header account layout fix */
+    header {
+      grid-template-columns: 180px minmax(0, 1fr) minmax(260px, max-content);
+      column-gap: 18px;
+    }
+
+    .account-area {
+      min-width: 0;
+      overflow: visible;
+    }
+
+    .account-user {
+      min-width: 0;
+      max-width: 175px;
+    }
+
+    .username-display {
+      display: inline-block;
+      min-width: 0;
+      max-width: 125px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .logout-button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .account-user,
+      .username-display {
+        max-width: 70vw;
+      }
+    }
+
+    /* TikTok-style snap scroll for Following Feed only */
+    #feed-content.feed-column {
+      height: calc(100vh - 245px);
+      overflow-y: auto;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: smooth;
+      scroll-padding-top: 78px;
+      scroll-padding-bottom: 78px;
+    }
+
+    #feed-list {
+      padding: 58px 0 74px;
+    }
+
+    #feed-content .feed-review-card {
+      min-height: 72vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      scroll-snap-align: center;
+      scroll-snap-stop: always;
+      margin-bottom: 18px;
+      padding: 18px 0;
+    }
+
+    #feed-content .feed-review-layout {
+      min-height: 390px;
+    }
+
+    @media (max-width: 1150px) {
+      #feed-content.feed-column {
+        height: auto;
+        max-height: none;
+        scroll-snap-type: none;
+      }
+
+      #feed-content .feed-review-card {
+        min-height: auto;
+        scroll-snap-align: none;
+      }
+    }
+
+    /* Top ranked pages: centered podium-style cards */
+    #top-movies-page .ranking-column,
+    #top-shows-page .ranking-column {
+      height: auto;
+      min-height: 62vh;
+      overflow: visible;
+    }
+
+    #global-movie-rankings,
+    #global-show-rankings {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 0 26px;
+    }
+
+    .global-rank-card {
+      position: relative;
+      width: min(470px, 94%);
+      min-height: 255px;
+      cursor: default;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.16), transparent 36%),
+        rgba(15, 15, 20, 0.98);
+      box-shadow: 0 0 28px rgba(0, 0, 0, 0.25);
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .global-rank-card:hover {
+      border-color: rgba(255, 215, 0, 0.32);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.20), transparent 36%),
+        rgba(18, 18, 24, 0.98);
+    }
+
+    .global-rank-card.rank-1 {
+      border-color: rgba(255, 215, 0, 0.72);
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.12);
+    }
+
+    .global-rank-card.rank-2 {
+      border-color: rgba(192, 192, 192, 0.65);
+      box-shadow: 0 0 30px rgba(192, 192, 192, 0.10);
+    }
+
+    .global-rank-card.rank-3 {
+      border-color: rgba(205, 127, 50, 0.72);
+      box-shadow: 0 0 30px rgba(205, 127, 50, 0.12);
+    }
+
+    .global-rank-badge {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      font-size: 22px;
+      font-weight: 900;
+      color: #ffd700;
+    }
+
+    .global-rank-card.rank-2 .global-rank-badge {
+      color: #d6d6d6;
+    }
+
+    .global-rank-card.rank-3 .global-rank-badge {
+      color: #cd7f32;
+    }
+
+    .global-rank-title {
+      font-size: 24px;
+      line-height: 1.15;
+      margin: 16px 0 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .global-rank-score {
+      color: #ffd700;
+      font-size: 60px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -1px;
+      margin-bottom: 10px;
+    }
+
+    .global-rank-card.rank-2 .global-rank-score {
+      color: #d6d6d6;
+    }
+
+    .global-rank-card.rank-3 .global-rank-score {
+      color: #cd7f32;
+    }
+
+    .global-rank-meta {
+      color: #b9b9c7;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .global-rank-details-button {
+      align-self: center;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: rgba(31, 31, 37, 0.9);
+      color: white;
+      cursor: pointer;
+      padding: 7px 16px;
+      font-weight: bold;
+    }
+
+    .global-rank-details-button:hover {
+      border-color: rgba(124, 58, 237, 0.8);
+      background-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .global-rank-details {
+      margin-top: 14px;
+      text-align: left;
+    }
+
+
+    /* Following Feed: cleaner page, bigger cards, faster/stronger snap */
+    #feed-page {
+      margin-top: 0;
+    }
+
+    #feed-content.feed-column {
+      height: calc(100vh - 150px);
+      min-height: 640px;
+      scroll-snap-type: y mandatory;
+      scroll-behavior: auto;
+      overscroll-behavior-y: contain;
+      scroll-padding-top: 50%;
+      scroll-padding-bottom: 50%;
+    }
+
+    #feed-list {
+      padding: 20px 0 36px;
+    }
+
+    #feed-content .feed-review-card {
+      min-height: 82vh;
+      margin-bottom: 0;
+      padding: 0;
+    }
+
+    #feed-content .feed-review-layout {
+      min-height: 540px;
+    }
+
+    .feed-review-center-area {
+      width: min(516px, 92vw);
+    }
+
+    .feed-review-flip {
+      height: 420px;
+    }
+
+    .feed-review-face {
+      padding: 22px;
+    }
+
+    .feed-review-title-main {
+      font-size: 29px;
+    }
+
+    .feed-review-score-main {
+      font-size: 74px;
+    }
+
+    .feed-side-actions {
+      left: calc(50% + 300px);
+    }
+
+    .feed-comments-panel {
+      left: calc(50% + 408px);
+      width: 360px;
+      max-height: 405px;
+    }
+
+    /* Header: keep username and logout from overlapping */
+    header {
+      grid-template-columns: 180px minmax(0, 1fr) minmax(330px, max-content);
+    }
+
+    .account-area {
+      justify-content: flex-end;
+      flex-wrap: nowrap;
+    }
+
+    .account-user {
+      max-width: 220px;
+    }
+
+    .username-display {
+      max-width: 165px;
+    }
+
+    @media (max-width: 1150px) {
+      #feed-content.feed-column {
+        height: auto;
+        min-height: auto;
+        scroll-snap-type: none;
+      }
+
+      #feed-content .feed-review-card {
+        min-height: auto;
+        padding: 18px 0;
+      }
+
+      .feed-review-center-area {
+        width: min(516px, 100%);
+      }
+
+      .feed-review-flip {
+        height: 420px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      header {
+        grid-template-columns: 1fr;
+      }
+
+      .account-user {
+        max-width: 72vw;
+      }
+
+      .username-display {
+        max-width: 48vw;
+      }
+    }
+
+
+    /* Profile/movie-show ranking grids with sort controls */
+    .profile-ranking-column {
+      overflow-y: auto;
+    }
+
+    .profile-rank-section-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      margin: -15px -15px 14px -15px;
+      padding: 14px 15px;
+      background-color: #121216;
+      border-bottom: 1px solid #333;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .profile-rank-section-header h2 {
+      margin: 0;
+      padding: 0;
+      border: none;
+      position: static;
+      top: auto;
+      background: transparent;
+      z-index: auto;
+      white-space: nowrap;
+    }
+
+    .profile-rank-sort {
+      min-width: 145px;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: #1f1f25;
+      color: white;
+      padding: 8px 12px;
+      font-weight: bold;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .profile-rank-sort:focus {
+      border-color: rgba(124, 58, 237, 0.85);
+    }
+
+    .profile-rank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: start;
+      padding: 6px 0 8px;
+    }
+
+    .profile-rank-tile {
+      position: relative;
+      min-height: 158px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.13), transparent 38%),
+        rgba(19, 19, 25, 0.96);
+      padding: 18px 16px 16px;
+      box-sizing: border-box;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .profile-rank-tile:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 215, 0, 0.33);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.18), transparent 38%),
+        rgba(23, 23, 30, 0.98);
+    }
+
+    .profile-rank-tile.rank-1 {
+      border-color: rgba(255, 215, 0, 0.62);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.08);
+    }
+
+    .profile-rank-tile.rank-2 {
+      border-color: rgba(192, 192, 192, 0.58);
+      box-shadow: 0 0 20px rgba(192, 192, 192, 0.06);
+    }
+
+    .profile-rank-tile.rank-3 {
+      border-color: rgba(205, 127, 50, 0.62);
+      box-shadow: 0 0 20px rgba(205, 127, 50, 0.08);
+    }
+
+    .profile-rank-tile-rank {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      color: #ffd700;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .profile-rank-tile.rank-2 .profile-rank-tile-rank,
+    .profile-rank-tile.rank-2 .profile-rank-tile-score {
+      color: #d6d6d6;
+    }
+
+    .profile-rank-tile.rank-3 .profile-rank-tile-rank,
+    .profile-rank-tile.rank-3 .profile-rank-tile-score {
+      color: #cd7f32;
+    }
+
+    .profile-rank-tile-title {
+      margin: 18px 0 8px;
+      font-size: 18px;
+      line-height: 1.15;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-rank-tile-meta {
+      color: #b9b9c7;
+      font-size: 13px;
+      margin-bottom: 24px;
+    }
+
+    .profile-rank-tile-score {
+      position: absolute;
+      right: 14px;
+      bottom: 12px;
+      color: #ffd700;
+      font-weight: 900;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .profile-rank-tile-details {
+      margin-top: 14px;
+      text-align: left;
+      grid-template-columns: 1fr;
+    }
+
+    .profile-rank-tile-details.open {
+      display: grid;
+    }
+
+    @media (max-width: 900px) {
+      .profile-rank-section-header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .profile-rank-sort {
+        width: 100%;
+      }
+    }
+
+
+
+    /* Refined profile ranking layout: detailed fixed cards in a real grid */
+    .profile-ranking-column {
+      height: auto;
+      min-height: 58vh;
+      overflow: visible;
+    }
+
+    .profile-rank-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 18px;
+      align-items: stretch;
+      padding: 8px 0 16px;
+    }
+
+    .profile-rank-tile {
+      min-height: 372px;
+      padding: 18px;
+      justify-content: flex-start;
+      text-align: left;
+      cursor: default;
+    }
+
+    .profile-rank-tile:hover {
+      transform: translateY(-2px);
+    }
+
+    .profile-rank-tile-main {
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      padding: 10px 8px 14px;
+    }
+
+    .profile-rank-tile-title {
+      margin: 12px 0 7px;
+      font-size: 19px;
+      line-height: 1.13;
+      text-align: center;
+    }
+
+    .profile-rank-tile-meta {
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .profile-rank-tile-score {
+      position: static;
+      margin-top: 4px;
+      text-align: center;
+      font-size: 38px;
+      line-height: 1;
+    }
+
+    .profile-rank-tile-details {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .profile-rank-tile-details .aspect {
+      min-height: 30px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    /* Top ranked pages: grid format instead of vertical stack */
+    #global-movie-rankings,
+    #global-show-rankings {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 28px;
+      align-items: start;
+      justify-items: stretch;
+      padding: 30px 18px 36px;
+    }
+
+    .global-rank-card {
+      width: auto;
+      min-height: 300px;
+      padding: 22px;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .global-rank-title {
+      font-size: 24px;
+      margin: 18px 0 12px;
+    }
+
+    .global-rank-score {
+      font-size: 66px;
+      margin-bottom: 12px;
+    }
+
+    .global-rank-details {
+      margin-top: 14px;
+      max-height: 245px;
+      overflow-y: auto;
+    }
+
+    .global-rank-details.open {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .global-rank-details .aspect {
+      min-height: 30px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1200px) {
+      #global-movie-rankings,
+      #global-show-rankings {
+        grid-template-columns: repeat(2, minmax(260px, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      #global-movie-rankings,
+      #global-show-rankings,
+      .profile-rank-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    .profile-rank-sort {
+      max-width: 190px;
+      text-overflow: ellipsis;
+    }
+
+    .profile-rank-section-header {
+      overflow: hidden;
+    }
+
+
+    /* Final profile/top ranking layout fix: details only after click */
+    .account-area {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .account-user {
+      min-width: 0;
+      max-width: 135px;
+      overflow: hidden;
+    }
+
+    .account-user .username-display {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      min-width: 0;
+    }
+
+    .profile-rank-grid {
+      display: grid !important;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      align-items: start;
+      padding: 8px 0 18px;
+    }
+
+    .profile-rank-tile {
+      min-height: 250px;
+      cursor: pointer;
+      transition: min-height 0.18s ease, transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .profile-rank-tile-main {
+      min-height: 145px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .profile-rank-details-button {
+      align-self: center;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: rgba(31, 31, 37, 0.9);
+      color: white;
+      cursor: pointer;
+      padding: 7px 16px;
+      font-weight: bold;
+      margin: 6px auto 0;
+    }
+
+    .profile-rank-details-button:hover {
+      border-color: rgba(124, 58, 237, 0.8);
+      background-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .profile-rank-tile-details {
+      display: none !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      text-align: left;
+      animation: detailsDrop 0.16s ease;
+    }
+
+    .profile-rank-tile-details.open {
+      display: grid !important;
+    }
+
+    .profile-rank-tile:has(.profile-rank-tile-details.open) {
+      min-height: 430px;
+    }
+
+    .profile-rank-tile-details .aspect {
+      min-height: 30px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    @keyframes detailsDrop {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top Ranked Movies / TV Shows: real grid, not center stack */
+    #top-movies-page .ranking-column,
+    #top-shows-page .ranking-column {
+      height: auto !important;
+      min-height: 62vh;
+      overflow: visible !important;
+    }
+
+    #global-movie-rankings,
+    #global-show-rankings {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(300px, 1fr));
+      gap: 24px;
+      align-items: start;
+      justify-items: stretch;
+      padding: 28px 18px 36px;
+    }
+
+    .global-rank-card {
+      width: auto !important;
+      min-height: 300px;
+      padding: 22px;
+      justify-content: center;
+      overflow: visible;
+    }
+
+    .global-rank-details {
+      display: none !important;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 14px;
+      text-align: left;
+      animation: detailsDrop 0.16s ease;
+    }
+
+    .global-rank-details.open {
+      display: grid !important;
+    }
+
+    .global-rank-card:has(.global-rank-details.open) {
+      min-height: 520px;
+    }
+
+    .global-rank-details .aspect {
+      min-height: 30px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 1200px) {
+      #global-movie-rankings,
+      #global-show-rankings {
+        grid-template-columns: repeat(2, minmax(280px, 1fr));
+      }
+    }
+
+    @media (max-width: 760px) {
+      #global-movie-rankings,
+      #global-show-rankings,
+      .profile-rank-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      .profile-rank-tile-details {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    /* Discover / Find Titles page */
+    #discover-title-search {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 8px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 15px;
+    }
+
+    .discover-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 520px) 1fr;
+      gap: 25px;
+      align-items: start;
+    }
+
+    .discover-search-panel,
+    .discover-trending-panel {
+      background-color: rgba(18, 18, 22, 0.92);
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .discover-search-panel h2,
+    .discover-trending-panel h2 {
+      margin-top: 0;
+    }
+
+    .discover-rating-form {
+      display: none;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 15px;
+    }
+
+    .discover-rating-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: #ddd;
+      font-size: 14px;
+    }
+
+    .discover-rating-form input {
+      padding: 9px;
+      border-radius: 8px;
+      border: 1px solid #444;
+      background-color: #1f1f25;
+      color: white;
+      font-size: 15px;
+    }
+
+    #discover-save-rating-button {
+      display: none;
+      margin-top: 15px;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #7c3aed, #2563eb);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .trending-title-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .discover-title-card {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.14), transparent 38%),
+        rgba(19, 19, 25, 0.96);
+      padding: 18px;
+      min-height: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-sizing: border-box;
+    }
+
+    .discover-title-card:hover {
+      border-color: rgba(255, 215, 0, 0.35);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.20), transparent 38%),
+        rgba(23, 23, 30, 0.98);
+    }
+
+    .discover-title-rank {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      color: #ffd700;
+      font-weight: 900;
+      font-size: 18px;
+    }
+
+    .discover-title-card h3 {
+      margin: 24px 0 0 0;
+      font-size: 19px;
+      line-height: 1.15;
+    }
+
+    .discover-title-meta,
+    .discover-title-count {
+      color: #b9b9c7;
+      font-size: 13px;
+    }
+
+    .discover-title-score {
+      color: #ffd700;
+      font-size: 28px;
+      font-weight: 900;
+      margin-top: auto;
+    }
+
+    .discover-title-button {
+      align-self: flex-start;
+      margin-top: 6px;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: #1f1f25;
+      color: white;
+      cursor: pointer;
+      padding: 8px 13px;
+      font-weight: bold;
+    }
+
+    .discover-title-button:hover {
+      border-color: rgba(124, 58, 237, 0.8);
+      background-color: rgba(124, 58, 237, 0.25);
+    }
+
+    @media (max-width: 1000px) {
+      .discover-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .discover-rating-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+
+    /* Global flip-card behavior + latest UX fixes */
+    .account-profile-button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .account-profile-button:hover .username-display {
+      text-decoration: underline;
+    }
+
+    .feed-review-flip {
+      cursor: pointer;
+    }
+
+    .feed-flip-button,
+    .global-rank-details-button,
+    .profile-rank-details-button {
+      display: none !important;
+    }
+
+    .profile-rank-tile,
+    .global-rank-card {
+      cursor: pointer;
+      perspective: 1200px;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      min-height: 280px;
+    }
+
+    .profile-rank-card-flip,
+    .global-rank-flip {
+      width: 100%;
+      min-height: 280px;
+      height: 100%;
+      perspective: 1200px;
+    }
+
+    .profile-rank-card-flip-inner,
+    .global-rank-flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 280px;
+      height: 100%;
+      transition: transform 0.45s ease;
+      transform-style: preserve-3d;
+    }
+
+    .profile-rank-card-flip.flipped .profile-rank-card-flip-inner,
+    .global-rank-flip.flipped .global-rank-flip-inner {
+      transform: rotateY(180deg);
+    }
+
+    .profile-rank-card-face,
+    .global-rank-face {
+      position: absolute;
+      inset: 0;
+      min-height: 280px;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background:
+        radial-gradient(circle at top left, rgba(124, 58, 237, 0.16), transparent 38%),
+        rgba(15, 15, 20, 0.98);
+      box-shadow: 0 0 26px rgba(0, 0, 0, 0.24);
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .profile-rank-card-back,
+    .global-rank-back {
+      transform: rotateY(180deg);
+      overflow-y: auto;
+    }
+
+    .profile-rank-tile.rank-1 .profile-rank-card-face,
+    .global-rank-card.rank-1 .global-rank-face {
+      border-color: rgba(255, 215, 0, 0.72);
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.12);
+    }
+
+    .profile-rank-tile.rank-2 .profile-rank-card-face,
+    .global-rank-card.rank-2 .global-rank-face {
+      border-color: rgba(192, 192, 192, 0.65);
+      box-shadow: 0 0 30px rgba(192, 192, 192, 0.10);
+    }
+
+    .profile-rank-tile.rank-3 .profile-rank-card-face,
+    .global-rank-card.rank-3 .global-rank-face {
+      border-color: rgba(205, 127, 50, 0.72);
+      box-shadow: 0 0 30px rgba(205, 127, 50, 0.12);
+    }
+
+    .profile-rank-card-face .profile-rank-tile-rank,
+    .global-rank-face .global-rank-badge {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      color: #ffd700;
+      font-weight: 900;
+      font-size: 22px;
+    }
+
+    .profile-rank-card-front .profile-rank-tile-main,
+    .global-rank-front-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 26px 8px 10px;
+    }
+
+    .profile-rank-card-back h3,
+    .global-rank-back h3 {
+      margin: 0 0 14px 0;
+      color: #ffd700;
+      text-align: center;
+    }
+
+    .profile-rank-card-back .profile-rank-tile-details,
+    .global-rank-back .global-rank-details {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 0;
+    }
+
+    .profile-rank-card-back .aspect,
+    .global-rank-back .aspect {
+      min-height: 30px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    .edit-rating-button {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: rgba(31, 31, 37, 0.92);
+      color: white;
+      cursor: pointer;
+      padding: 7px 11px;
+      font-weight: bold;
+      font-size: 12px;
+      z-index: 2;
+    }
+
+    .edit-rating-button:hover {
+      border-color: rgba(124, 58, 237, 0.85);
+      background-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .profile-rank-grid {
+      align-items: start !important;
+    }
+
+    @media (max-width: 760px) {
+      .profile-rank-card-back .profile-rank-tile-details,
+      .global-rank-back .global-rank-details {
+        grid-template-columns: 1fr;
+      }
+    }
+
+
+    /* Polishes: collapse rating editor, no tiny card scrollbars, profile search click */
+    #rate-section {
+      position: relative;
+    }
+
+    .rating-collapse-button {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 28px;
+      border: none;
+      border-radius: 999px;
+      background: transparent;
+      color: #9ca3af;
+      font-size: 28px;
+      line-height: 20px;
+      cursor: pointer;
+      opacity: 0.85;
+      z-index: 5;
+    }
+
+    .rating-collapse-button:hover {
+      color: white;
+      background-color: rgba(255, 255, 255, 0.06);
+      opacity: 1;
+    }
+
+    .profile-rank-card-back,
+    .global-rank-back {
+      overflow-y: visible !important;
+    }
+
+    .profile-rank-card-flip.flipped,
+    .profile-rank-card-flip.flipped .profile-rank-card-flip-inner,
+    .profile-rank-card-flip.flipped .profile-rank-card-face {
+      min-height: 430px;
+    }
+
+    .profile-rank-tile:has(.profile-rank-card-flip.flipped) {
+      min-height: 430px;
+    }
+
+    .global-rank-flip.flipped,
+    .global-rank-flip.flipped .global-rank-flip-inner,
+    .global-rank-flip.flipped .global-rank-face {
+      min-height: 470px;
+    }
+
+    .global-rank-card:has(.global-rank-flip.flipped) {
+      min-height: 470px;
+    }
+
+    .user-suggestion-info.clickable-profile {
+      cursor: pointer;
+    }
+
+    .user-suggestion-info.clickable-profile:hover .suggestion-title {
+      text-decoration: underline;
+    }
+
+  
+
+    /* Fixed profile flip-card height + delete rating action */
+    .rating-card-actions {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: flex-end;
+      z-index: 5;
+    }
+
+    .rating-card-actions .edit-rating-button,
+    .rating-card-actions .delete-rating-button {
+      position: static !important;
+      top: auto !important;
+      right: auto !important;
+      border: 1px solid #444;
+      border-radius: 999px;
+      background-color: rgba(31, 31, 37, 0.92);
+      color: white;
+      cursor: pointer;
+      padding: 7px 11px;
+      font-weight: bold;
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .rating-card-actions .edit-rating-button:hover {
+      border-color: rgba(124, 58, 237, 0.85);
+      background-color: rgba(124, 58, 237, 0.25);
+    }
+
+    .rating-card-actions .delete-rating-button {
+      color: #fca5a5;
+    }
+
+    .rating-card-actions .delete-rating-button:hover {
+      border-color: rgba(248, 113, 113, 0.7);
+      background-color: rgba(127, 29, 29, 0.35);
+      color: #fecaca;
+    }
+
+    .profile-rank-tile,
+    .profile-rank-card-flip,
+    .profile-rank-card-flip-inner,
+    .profile-rank-card-face,
+    .profile-rank-card-flip.flipped,
+    .profile-rank-card-flip.flipped .profile-rank-card-flip-inner,
+    .profile-rank-card-flip.flipped .profile-rank-card-face,
+    .profile-rank-tile:has(.profile-rank-card-flip.flipped) {
+      min-height: 335px !important;
+      height: 335px !important;
+    }
+
+    .profile-rank-card-back {
+      overflow: visible !important;
+    }
+
+    .profile-rank-card-back h3 {
+      font-size: 18px;
+      line-height: 1.15;
+      margin: 0 0 10px 0;
+    }
+
+    .profile-rank-card-back .profile-rank-tile-details {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 0;
+    }
+
+    .profile-rank-card-back .profile-rank-tile-details .overall {
+      grid-column: 1 / -1;
+    }
+
+    .profile-rank-card-back .aspect {
+      min-height: 26px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      .profile-rank-card-back .profile-rank-tile-details {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  
+
+    /* Top Ranked flip-card fixed height: no growth, no internal scrollbar */
+    #top-movies-page .global-rank-card,
+    #top-shows-page .global-rank-card,
+    #top-movies-page .global-rank-flip,
+    #top-shows-page .global-rank-flip,
+    #top-movies-page .global-rank-flip-inner,
+    #top-shows-page .global-rank-flip-inner,
+    #top-movies-page .global-rank-face,
+    #top-shows-page .global-rank-face,
+    #top-movies-page .global-rank-flip.flipped,
+    #top-shows-page .global-rank-flip.flipped,
+    #top-movies-page .global-rank-flip.flipped .global-rank-flip-inner,
+    #top-shows-page .global-rank-flip.flipped .global-rank-flip-inner,
+    #top-movies-page .global-rank-flip.flipped .global-rank-face,
+    #top-shows-page .global-rank-flip.flipped .global-rank-face,
+    #top-movies-page .global-rank-card:has(.global-rank-flip.flipped),
+    #top-shows-page .global-rank-card:has(.global-rank-flip.flipped) {
+      min-height: 300px !important;
+      height: 300px !important;
+      max-height: 300px !important;
+    }
+
+    #top-movies-page .global-rank-back,
+    #top-shows-page .global-rank-back {
+      overflow: visible !important;
+      justify-content: center;
+    }
+
+    #top-movies-page .global-rank-back h3,
+    #top-shows-page .global-rank-back h3 {
+      font-size: 18px;
+      line-height: 1.15;
+      margin: 0 0 10px 0;
+    }
+
+    #top-movies-page .global-rank-back .global-rank-details,
+    #top-shows-page .global-rank-back .global-rank-details {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 0;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+
+    #top-movies-page .global-rank-back .global-rank-details .overall,
+    #top-shows-page .global-rank-back .global-rank-details .overall {
+      grid-column: 1 / -1;
+    }
+
+    #top-movies-page .global-rank-back .aspect,
+    #top-shows-page .global-rank-back .aspect {
+      min-height: 26px;
+      padding: 7px 9px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 760px) {
+      #top-movies-page .global-rank-back .global-rank-details,
+      #top-shows-page .global-rank-back .global-rank-details {
+        grid-template-columns: 1fr;
+      }
+    }
+
+  
+
+    /* Clean layout tweaks from screenshots */
+    #profile-header {
+      position: relative;
+      text-align: center;
+      min-height: 188px;
+    }
+
+    #profile-header .profile-header-main {
+      justify-content: center !important;
+      align-items: center !important;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 0;
+    }
+
+    #profile-header #profile-header-name {
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+    }
+
+    #profile-header #profile-header-name h2 {
+      margin: 0;
+    }
+
+    #profile-header .profile-stats {
+      justify-content: center;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    #profile-header .avatar-upload-panel {
+      position: absolute;
+      top: 48px;
+      right: 28px;
+      justify-content: flex-end;
+    }
+
+    #discover-page > .page-title,
+    #following-page > .page-title,
+    #top-movies-page > .page-title,
+    #top-shows-page > .page-title {
+      display: none !important;
+    }
+
+    #discover-page,
+    #following-page,
+    #top-movies-page,
+    #top-shows-page {
+      padding-top: 0;
+    }
+
+    #discover-page #discover-content,
+    #following-page #following-content,
+    #top-movies-page .ranking-column,
+    #top-shows-page .ranking-column {
+      margin-top: 0;
+    }
+
+    #feed-content .feed-review-layout {
+      transform: translateY(-70px);
+    }
+
+    @media (max-width: 900px) {
+      #profile-header {
+        min-height: auto;
+      }
+
+      #profile-header .avatar-upload-panel {
+        position: static;
+        justify-content: center;
+        margin-top: 6px;
+      }
+
+      #feed-content .feed-review-layout {
+        transform: none;
+      }
+    }
+
+
+    /* True centered site title in the header */
+    header {
+      position: relative !important;
+      display: flex !important;
+      grid-template-columns: none !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      box-sizing: border-box;
+      min-height: 90px;
+    }
+
+    .header-center {
+      position: absolute !important;
+      left: 50% !important;
+      top: 50% !important;
+      transform: translate(-50%, -50%) !important;
+      width: min(720px, 58vw);
+      text-align: center !important;
+      pointer-events: none;
+    }
+
+    .header-center h1,
+    .header-center .tagline {
+      pointer-events: auto;
+    }
+
+    #menu-button {
+      position: relative;
+      z-index: 5;
+      flex: 0 0 auto;
+    }
+
+    #account-area {
+      position: relative;
+      z-index: 5;
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+
+    @media (max-width: 900px) {
+      header {
+        display: grid !important;
+        grid-template-columns: 1fr !important;
+        gap: 15px;
+      }
+
+      .header-center {
+        position: static !important;
+        transform: none !important;
+        width: 100%;
+        order: 1;
+      }
+
+      #menu-button {
+        order: 0;
+        justify-self: center;
+      }
+
+      #account-area {
+        order: 2;
+        margin-left: 0;
+        justify-content: center;
+      }
+    }
+
+
+    /* Center other users' profile header + remove back button space */
+    #view-profile-page .view-profile-header-card,
+    #view-profile-page > .page-title {
+      position: relative;
+      text-align: center;
+      min-height: 188px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      box-sizing: border-box;
+    }
+
+    #view-profile-name {
+      margin: 0 !important;
+      width: 100%;
+      text-align: center;
+    }
+
+    #view-profile-name .heading-with-avatar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      gap: 10px;
+      text-align: center;
+      width: 100%;
+    }
+
+    #view-profile-page .profile-stats {
+      justify-content: center;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+  </style>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+  <div id="save-toast" class="save-toast">
+    <div class="checkmark">✓</div>
+    <div id="toast-text">Saved</div>
+  </div>
+
+  <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+  <nav id="sidebar" class="sidebar">
+    <div class="sidebar-top">
+      <h2>Menu</h2>
+      <button id="close-sidebar-button" class="close-sidebar-button">×</button>
+    </div>
+
+    <button id="profile-link" class="sidebar-link active" onclick="showPage('profile')">
+      Your Profile
+    </button>
+
+    <button id="discover-link" class="sidebar-link" onclick="showPage('discover')">
+      Find Titles
+    </button>
+
+    <button id="feed-link" class="sidebar-link" onclick="openFeedPage()">
+      Following Feed
+    </button>
+
+    <button id="top-movies-link" class="sidebar-link" onclick="showPage('top-movies')">
+      Top Ranked Movies
+    </button>
+
+    <button id="top-shows-link" class="sidebar-link" onclick="showPage('top-shows')">
+      Top Ranked TV Shows
+    </button>
+
+    <button id="following-link" class="sidebar-link" onclick="showPage('following')">
+      Search People
+    </button>
+  </nav>
+
+  <div id="modal-background" class="modal-background">
+    <div class="login-modal">
+      <div class="modal-top">
+        <h2 id="modal-title">Login</h2>
+        <button id="close-modal-button" class="close-modal-button">×</button>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="login-tab" class="auth-tab active">Login</button>
+        <button id="create-tab" class="auth-tab">Create profile</button>
+      </div>
+
+      <div id="login-form" class="auth-form active">
+        <label>
+          Email
+          <input type="email" id="login-email" placeholder="Email">
+        </label>
+
+        <label>
+          Password
+          <input type="password" id="login-password" placeholder="Password">
+        </label>
+
+        <button id="login-submit-button" class="auth-submit-button">Login</button>
+      </div>
+
+      <div id="create-form" class="auth-form">
+        <label>
+          Username
+          <input type="text" id="create-username" placeholder="Choose a username">
+        </label>
+
+        <label>
+          Email
+          <input type="email" id="create-email" placeholder="Email">
+        </label>
+
+        <label>
+          Password
+          <input type="password" id="create-password" placeholder="Choose a password">
+        </label>
+
+        <button id="create-submit-button" class="auth-submit-button">Create profile</button>
+      </div>
+
+      <p id="auth-message" class="auth-message"></p>
+    </div>
+  </div>
+
+  <div id="avatar-crop-modal" class="modal-background">
+    <div class="avatar-crop-modal">
+      <div class="modal-top">
+        <div>
+          <h2 style="margin-bottom: 0;">Adjust profile picture</h2>
+          <p>Drag the image to choose the center. Use zoom to move closer or farther away.</p>
+        </div>
+        <button class="close-modal-button" onclick="closeAvatarCropper()">×</button>
+      </div>
+
+      <div class="avatar-crop-preview-wrap" id="avatar-crop-drag-area">
+        <canvas id="avatar-crop-canvas" width="320" height="320"></canvas>
+      </div>
+
+      <div class="avatar-crop-controls">
+        <label>
+          Zoom
+          <input type="range" id="avatar-zoom-slider" min="1" max="3" step="0.01" value="1">
+        </label>
+
+        <label>
+          Move sideways
+          <input type="range" id="avatar-x-slider" min="-100" max="100" step="1" value="0">
+        </label>
+
+        <label>
+          Move up/down
+          <input type="range" id="avatar-y-slider" min="-100" max="100" step="1" value="0">
+        </label>
+      </div>
+
+      <div class="avatar-crop-buttons">
+        <button class="secondary-button" onclick="closeAvatarCropper()">Cancel</button>
+        <button class="small-button" onclick="saveCroppedAvatar()">Save picture</button>
+      </div>
+    </div>
+  </div>
+
+
+  <header>
+    <button id="menu-button" class="menu-button">☰</button>
+
+    <div class="header-center">
+      <h1>WatchRank</h1>
+      <p class="tagline">Rank movies and TV shows based on what actually matters.</p>
+    </div>
+
+    <div id="account-area" class="account-area"></div>
+  </header>
+
+  <main>
+    <section id="profile-page" class="page active">
+      <p id="no-profile-message" class="no-profile-message">
+        Log in or create a profile to start rating movies and TV shows.
+      </p>
+
+      <section id="profile-header" class="page-title profile-header">
+        <div class="profile-header-main">
+          <div id="profile-header-name" class="profile-heading-row">
+            <span class="avatar avatar-placeholder avatar-large">?</span>
+            <h2>Your Profile</h2>
+          </div>
+
+          <div class="avatar-upload-panel">
+            <input type="file" id="avatar-upload-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display: none;">
+            <button class="small-button" onclick="openAvatarPicker()">Change picture</button>
+            <button class="avatar-remove-button" onclick="removeAvatar()">Remove</button>
+            <span id="avatar-message" class="avatar-message"></span>
+          </div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="stat-box clickable-stat" onclick="openOwnConnections('following')">
+            <strong id="profile-following-count">0</strong>
+            <div>Following</div>
+          </div>
+
+          <div class="stat-box clickable-stat" onclick="openOwnConnections('followers')">
+            <strong id="profile-followers-count">0</strong>
+            <div>Followers</div>
+          </div>
+        </div>
+      </section>
+
+      <section id="rate-section" class="rate-section">
+        <button id="rating-collapse-button" class="rating-collapse-button" onclick="collapseRatingEditor()" title="Collapse rating editor" style="display: none;">⌃</button>
+        <h2>Edit Your Ratings</h2>
+
+        <div class="search-area">
+          <label for="title-search">Search movies or TV shows</label>
+          <input type="text" id="title-search" placeholder="Search all titles...">
+          <div id="suggestions" class="suggestions"></div>
+        </div>
+
+        <p id="selected-title" class="selected-title"></p>
+
+        <div id="rating-form" class="rating-form">
+          <label>Story <input type="text" id="story-input" inputmode="numeric" placeholder="0-100"></label>
+          <label>Characters <input type="text" id="characters-input" inputmode="numeric" placeholder="0-100"></label>
+          <label>Acting <input type="text" id="acting-input" inputmode="numeric" placeholder="0-100"></label>
+          <label>Visuals <input type="text" id="visuals-input" inputmode="numeric" placeholder="0-100"></label>
+          <label>Rewatchability <input type="text" id="rewatchability-input" inputmode="numeric" placeholder="0-100"></label>
+          <label>Music <input type="text" id="music-input" inputmode="numeric" placeholder="0-100"></label>
+          <label class="overall-input">Overall <input type="text" id="overall-input" inputmode="numeric" placeholder="0-100"></label>
+        </div>
+
+        <button id="save-rating-button">Save rating</button>
+      </section>
+
+      <div id="profile-rankings-container" class="rankings-container">
+        <section class="ranking-column profile-ranking-column">
+          <div class="profile-rank-section-header">
+            <h2>Your Movies</h2>
+            <select id="personal-movie-sort" class="profile-rank-sort" onchange="setProfileSort('personal', 'movie', this.value)">
+              <option value="rating_desc">Rating: High to low</option>
+              <option value="rating_asc">Rating: Low to high</option>
+              <option value="title_az">Title: A-Z</option>
+              <option value="title_za">Title: Z-A</option>
+              <option value="newest">Newest rated</option>
+              <option value="oldest">Oldest rated</option>
+              <option value="year_desc">Year: Newest</option>
+              <option value="year_asc">Year: Oldest</option>
+            </select>
+          </div>
+          <div id="movie-rankings"></div>
+        </section>
+
+        <section class="ranking-column profile-ranking-column">
+          <div class="profile-rank-section-header">
+            <h2>Your TV Shows</h2>
+            <select id="personal-show-sort" class="profile-rank-sort" onchange="setProfileSort('personal', 'show', this.value)">
+              <option value="rating_desc">Rating: High to low</option>
+              <option value="rating_asc">Rating: Low to high</option>
+              <option value="title_az">Title: A-Z</option>
+              <option value="title_za">Title: Z-A</option>
+              <option value="newest">Newest rated</option>
+              <option value="oldest">Oldest rated</option>
+              <option value="year_desc">Year: Newest</option>
+              <option value="year_asc">Year: Oldest</option>
+            </select>
+          </div>
+          <div id="show-rankings"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="discover-page" class="page">
+      <div class="page-title">
+        <h2>Find Titles</h2>
+        <p>Search movies and TV shows, rate them, and see the 30 most popular titles this month.</p>
+      </div>
+
+      <p id="discover-login-message" class="no-profile-message">
+        Log in to rate movies and TV shows.
+      </p>
+
+      <div id="discover-content" class="discover-layout">
+        <section class="discover-search-panel">
+          <h2>Search Titles</h2>
+          <p>Find any movie or TV show in your current database and rate it here.</p>
+
+          <div class="search-area">
+            <label for="discover-title-search">Search for a movie or TV show</label>
+            <input type="text" id="discover-title-search" placeholder="Start typing...">
+            <div id="discover-suggestions" class="suggestions"></div>
+          </div>
+
+          <p id="discover-selected-title" class="selected-title"></p>
+
+          <div id="discover-rating-form" class="discover-rating-form">
+            <label>Story <input type="text" id="discover-story-input" inputmode="numeric" placeholder="0-100"></label>
+            <label>Characters <input type="text" id="discover-characters-input" inputmode="numeric" placeholder="0-100"></label>
+            <label>Acting <input type="text" id="discover-acting-input" inputmode="numeric" placeholder="0-100"></label>
+            <label>Visuals <input type="text" id="discover-visuals-input" inputmode="numeric" placeholder="0-100"></label>
+            <label>Rewatchability <input type="text" id="discover-rewatchability-input" inputmode="numeric" placeholder="0-100"></label>
+            <label>Music <input type="text" id="discover-music-input" inputmode="numeric" placeholder="0-100"></label>
+            <label class="overall-input">Overall <input type="text" id="discover-overall-input" inputmode="numeric" placeholder="0-100"></label>
+          </div>
+
+          <button id="discover-save-rating-button">Save rating</button>
+        </section>
+
+        <section class="discover-trending-panel">
+          <h2>Top 30 Most Popular Titles This Month</h2>
+          <p>Up to 30 movies and TV shows, sorted by most reviews in the last 30 days.</p>
+          <div id="monthly-trending-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="feed-page" class="page">
+      <p id="feed-login-message" class="no-profile-message">
+        Log in to see the following feed from people you follow.
+      </p>
+
+      <section id="feed-content" class="ranking-column feed-column">
+        <h2>Following Feed</h2>
+        <div id="feed-list"></div>
+      </section>
+    </section>
+
+    <section id="top-movies-page" class="page">
+      <div class="page-title">
+        <h2>Top Ranked Movies</h2>
+        <p>Average ratings from all users.</p>
+      </div>
+
+      <section class="ranking-column">
+        <h2>Movies</h2>
+        <div id="global-movie-rankings"></div>
+      </section>
+    </section>
+
+    <section id="top-shows-page" class="page">
+      <div class="page-title">
+        <h2>Top Ranked TV Shows</h2>
+        <p>Average ratings from all users.</p>
+      </div>
+
+      <section class="ranking-column">
+        <h2>TV Shows</h2>
+        <div id="global-show-rankings"></div>
+      </section>
+    </section>
+
+    <section id="following-page" class="page">
+      <div class="page-title">
+        <h2>Search People</h2>
+        <p>Search for users and follow them. Following does not make them follow you back.</p>
+      </div>
+
+      <p id="following-login-message" class="no-profile-message">
+        Log in to search for people and follow profiles.
+      </p>
+
+      <div id="following-content" class="following-layout">
+        <section class="panel">
+          <h2>Find Users</h2>
+          <p>Type at least 3 letters to search.</p>
+
+          <div class="search-area">
+            <input type="text" id="user-search" placeholder="Search username...">
+            <div id="user-suggestions" class="suggestions"></div>
+          </div>
+
+          <p id="follow-message" class="follow-message"></p>
+        </section>
+
+        <section class="panel">
+          <h2>Your Connections</h2>
+          <p>Open these lists from your profile too.</p>
+          <div id="following-list"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="connections-page" class="page">
+      <div class="page-title">
+        <button class="small-button" onclick="goBackFromConnections()">Back</button>
+        <h2 id="connections-title" style="margin-top: 18px;">Connections</h2>
+        <p id="connections-subtitle">People list</p>
+      </div>
+
+      <section class="ranking-column">
+        <h2 id="connections-list-title">Users</h2>
+        <div id="connections-list"></div>
+      </section>
+    </section>
+
+    <section id="view-profile-page" class="page">
+      <div class="page-title view-profile-header-card">
+        <h2 id="view-profile-name">Profile</h2>
+
+        <div class="profile-stats">
+          <div class="stat-box clickable-stat" onclick="openConnectionsPage('following', viewedProfileId, 'view-profile')">
+            <strong id="view-profile-following-count">0</strong>
+            <div>Following</div>
+          </div>
+
+          <div class="stat-box clickable-stat" onclick="openConnectionsPage('followers', viewedProfileId, 'view-profile')">
+            <strong id="view-profile-followers-count">0</strong>
+            <div>Followers</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rankings-container">
+        <section class="ranking-column profile-ranking-column">
+          <div class="profile-rank-section-header">
+            <h2>Movies</h2>
+            <select id="view-movie-sort" class="profile-rank-sort" onchange="setProfileSort('view', 'movie', this.value)">
+              <option value="rating_desc">Rating: High to low</option>
+              <option value="rating_asc">Rating: Low to high</option>
+              <option value="title_az">Title: A-Z</option>
+              <option value="title_za">Title: Z-A</option>
+              <option value="newest">Newest rated</option>
+              <option value="oldest">Oldest rated</option>
+              <option value="year_desc">Year: Newest</option>
+              <option value="year_asc">Year: Oldest</option>
+            </select>
+          </div>
+          <div id="view-profile-movies"></div>
+        </section>
+
+        <section class="ranking-column profile-ranking-column">
+          <div class="profile-rank-section-header">
+            <h2>TV Shows</h2>
+            <select id="view-show-sort" class="profile-rank-sort" onchange="setProfileSort('view', 'show', this.value)">
+              <option value="rating_desc">Rating: High to low</option>
+              <option value="rating_asc">Rating: Low to high</option>
+              <option value="title_az">Title: A-Z</option>
+              <option value="title_za">Title: Z-A</option>
+              <option value="newest">Newest rated</option>
+              <option value="oldest">Oldest rated</option>
+              <option value="year_desc">Year: Newest</option>
+              <option value="year_asc">Year: Oldest</option>
+            </select>
+          </div>
+          <div id="view-profile-shows"></div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script>
+  const SUPABASE_URL = "https://uzbmikhqajdzbygnuavi.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_MO5zDTwiOt2ke_K6GW8qxg_tJsgpyLd";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  let database = [];
+  let allProfiles = [];
+  let allRatings = [];
+  let allFollows = [];
+  let allLikes = [];
+  let allComments = [];
+
+  let currentUser = null;
+  let currentProfile = null;
+
+  let selectedItemId = null;
+  let currentPage = "profile";
+  let viewedProfileId = null;
+  let connectionsProfileId = null;
+  let connectionsMode = "following";
+  let connectionsBackPage = "profile";
+
+  const profileSortSettings = {
+    personal: {
+      movie: "rating_desc",
+      show: "rating_desc"
+    },
+    view: {
+      movie: "rating_desc",
+      show: "rating_desc"
+    }
+  };
+
+  let avatarCropState = {
+    image: null,
+    file: null,
+    objectUrl: null,
+    zoom: 1,
+    offsetX: 0,
+    offsetY: 0,
+    dragging: false,
+    lastPointerX: 0,
+    lastPointerY: 0
+  };
+
+  const ratingCategories = [
+    "story",
+    "characters",
+    "acting",
+    "visuals",
+    "rewatchability",
+    "music",
+    "overall"
+  ];
+
+  async function initializeApp() {
+    const { data } = await supabaseClient.auth.getUser();
+
+    currentUser = data.user || null;
+
+    await loadTitlesFromSupabase();
+    await loadAllProfiles();
+    await loadAllRatingsFromSupabase();
+    await loadAllFollowsFromSupabase();
+    await loadAllLikesFromSupabase();
+    await loadAllCommentsFromSupabase();
+
+    if (currentUser) {
+      currentProfile = await getProfileFromSupabase(currentUser.id);
+    } else {
+      currentProfile = null;
+    }
+
+    updateUI();
+  }
+
+  async function loadTitlesFromSupabase() {
+    const { data, error } = await supabaseClient
+      .from("titles")
+      .select("id, title, type, year")
+      .order("id", { ascending: true });
+
+    if (error) {
+      console.error("Titles load error:", error);
+      database = [];
+      return;
+    }
+
+    database = data || [];
+  }
+
+  async function loadAllProfiles() {
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id, username, avatar_url, created_at")
+      .order("username", { ascending: true });
+
+    if (error) {
+      console.error("Profiles load error:", error);
+      allProfiles = [];
+      return;
+    }
+
+    allProfiles = data || [];
+  }
+
+  async function loadAllRatingsFromSupabase() {
+    const { data, error } = await supabaseClient
+      .from("ratings")
+      .select(`
+        id,
+        user_id,
+        title_id,
+        story,
+        characters,
+        acting,
+        visuals,
+        rewatchability,
+        music,
+        overall,
+        created_at,
+        updated_at
+      `);
+
+    if (error) {
+      console.error("Ratings load error:", error);
+      allRatings = [];
+      return;
+    }
+
+    allRatings = data || [];
+  }
+
+  async function loadAllFollowsFromSupabase() {
+    const { data, error } = await supabaseClient
+      .from("follows")
+      .select("follower_id, following_id, created_at");
+
+    if (error) {
+      console.error("Follows load error:", error);
+      allFollows = [];
+      return;
+    }
+
+    allFollows = data || [];
+  }
+
+  async function loadAllLikesFromSupabase() {
+    const { data, error } = await supabaseClient
+      .from("rating_likes")
+      .select("id, rating_id, user_id, created_at");
+
+    if (error) {
+      console.error("Likes load error:", error);
+      allLikes = [];
+      return;
+    }
+
+    allLikes = data || [];
+  }
+
+  async function loadAllCommentsFromSupabase() {
+    const { data, error } = await supabaseClient
+      .from("rating_comments")
+      .select("id, rating_id, user_id, comment_text, created_at, updated_at")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Comments load error:", error);
+      allComments = [];
+      return;
+    }
+
+    allComments = data || [];
+  }
+
+  async function getProfileFromSupabase(userId) {
+    console.log("Trying to load profile for user:", userId);
+
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id, username, avatar_url, created_at")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Profile load error:", error);
+    }
+
+    if (data) {
+      console.log("Profile loaded:", data);
+      return data;
+    }
+
+    await loadAllProfiles();
+
+    const fallbackProfile = allProfiles.find(profile => profile.id === userId);
+
+    if (fallbackProfile) {
+      return fallbackProfile;
+    }
+
+    return null;
+  }
+
+  function getLoggedInProfile() {
+    return currentProfile;
+  }
+
+  function getProfileById(profileId) {
+    return allProfiles.find(profile => profile.id === profileId);
+  }
+
+  function getFollowingProfiles(profile) {
+    if (!profile) {
+      return [];
+    }
+
+    return allFollows
+      .filter(follow => follow.follower_id === profile.id)
+      .map(follow => getProfileById(follow.following_id))
+      .filter(profile => profile !== undefined);
+  }
+
+  function getFollowerProfiles(profile) {
+    if (!profile) {
+      return [];
+    }
+
+    return allFollows
+      .filter(follow => follow.following_id === profile.id)
+      .map(follow => getProfileById(follow.follower_id))
+      .filter(profile => profile !== undefined);
+  }
+
+  function getFollowerCount(profileId) {
+    return allFollows.filter(follow => follow.following_id === profileId).length;
+  }
+
+  function isFollowing(followerId, followingId) {
+    return allFollows.some(follow =>
+      follow.follower_id === followerId &&
+      follow.following_id === followingId
+    );
+  }
+
+  function escapeHTML(value) {
+    return String(value)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+
+  function getProfileInitial(profile) {
+    const username = profile?.username || "?";
+    return username.trim().charAt(0).toUpperCase() || "?";
+  }
+
+  function createAvatarHTML(profile, sizeClass = "avatar-small") {
+    const initial = escapeHTML(getProfileInitial(profile));
+    const username = escapeHTML(profile?.username || "User");
+
+    if (profile?.avatar_url) {
+      const avatarUrl = escapeHTML(profile.avatar_url);
+
+      return `
+        <span class="avatar-wrap">
+          <img class="avatar ${sizeClass}" src="${avatarUrl}" alt="${username}'s profile picture" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';">
+          <span class="avatar avatar-placeholder ${sizeClass}" style="display: none;">${initial}</span>
+        </span>
+      `;
+    }
+
+    return `<span class="avatar avatar-placeholder ${sizeClass}">${initial}</span>`;
+  }
+
+  function createProfileNameHTML(profile, sizeClass = "avatar-small") {
+    return `
+      <span class="profile-name-row">
+        ${createAvatarHTML(profile, sizeClass)}
+        <span>${escapeHTML(profile?.username || "User")}</span>
+      </span>
+    `;
+  }
+
+  function setAvatarMessage(message, success = true) {
+    const messageElement = document.getElementById("avatar-message");
+
+    if (!messageElement) {
+      return;
+    }
+
+    messageElement.textContent = message;
+    messageElement.classList.remove("success", "error");
+    messageElement.classList.add(success ? "success" : "error");
+  }
+
+  function openAvatarPicker() {
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      return;
+    }
+
+    const input = document.getElementById("avatar-upload-input");
+
+    if (input) {
+      input.click();
+    }
+  }
+
+  function getAvatarFileExtension(file) {
+    if (file.type === "image/jpeg") {
+      return "jpg";
+    }
+
+    if (file.type === "image/png") {
+      return "png";
+    }
+
+    if (file.type === "image/webp") {
+      return "webp";
+    }
+
+    if (file.type === "image/gif") {
+      return "gif";
+    }
+
+    return "";
+  }
+
+  function resetAvatarCropState() {
+    if (avatarCropState.objectUrl) {
+      URL.revokeObjectURL(avatarCropState.objectUrl);
+    }
+
+    avatarCropState = {
+      image: null,
+      file: null,
+      objectUrl: null,
+      zoom: 1,
+      offsetX: 0,
+      offsetY: 0,
+      dragging: false,
+      lastPointerX: 0,
+      lastPointerY: 0
+    };
+  }
+
+  function openAvatarCropper() {
+    const modal = document.getElementById("avatar-crop-modal");
+
+    if (modal) {
+      modal.style.display = "flex";
+    }
+  }
+
+  function closeAvatarCropper() {
+    const modal = document.getElementById("avatar-crop-modal");
+    const input = document.getElementById("avatar-upload-input");
+
+    if (modal) {
+      modal.style.display = "none";
+    }
+
+    if (input) {
+      input.value = "";
+    }
+
+    resetAvatarCropState();
+  }
+
+  function clampAvatarCropOffsets() {
+    const canvas = document.getElementById("avatar-crop-canvas");
+    const image = avatarCropState.image;
+
+    if (!canvas || !image) {
+      return;
+    }
+
+    const minimumScale = Math.max(
+      canvas.width / image.naturalWidth,
+      canvas.height / image.naturalHeight
+    );
+
+    const scale = minimumScale * avatarCropState.zoom;
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+
+    const maxOffsetX = Math.max(0, (drawWidth - canvas.width) / 2);
+    const maxOffsetY = Math.max(0, (drawHeight - canvas.height) / 2);
+
+    avatarCropState.offsetX = Math.max(-maxOffsetX, Math.min(maxOffsetX, avatarCropState.offsetX));
+    avatarCropState.offsetY = Math.max(-maxOffsetY, Math.min(maxOffsetY, avatarCropState.offsetY));
+
+    const xSlider = document.getElementById("avatar-x-slider");
+    const ySlider = document.getElementById("avatar-y-slider");
+
+    if (xSlider) {
+      xSlider.value = maxOffsetX === 0
+        ? 0
+        : Math.round((avatarCropState.offsetX / maxOffsetX) * 100);
+    }
+
+    if (ySlider) {
+      ySlider.value = maxOffsetY === 0
+        ? 0
+        : Math.round((avatarCropState.offsetY / maxOffsetY) * 100);
+    }
+  }
+
+  function drawAvatarCropPreview() {
+    const canvas = document.getElementById("avatar-crop-canvas");
+    const image = avatarCropState.image;
+
+    if (!canvas || !image) {
+      return;
+    }
+
+    clampAvatarCropOffsets();
+
+    const context = canvas.getContext("2d");
+    const minimumScale = Math.max(
+      canvas.width / image.naturalWidth,
+      canvas.height / image.naturalHeight
+    );
+
+    const scale = minimumScale * avatarCropState.zoom;
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+    const drawX = (canvas.width - drawWidth) / 2 + avatarCropState.offsetX;
+    const drawY = (canvas.height - drawHeight) / 2 + avatarCropState.offsetY;
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = "#0f0f14";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(image, drawX, drawY, drawWidth, drawHeight);
+  }
+
+  function setAvatarOffsetFromSliders() {
+    const canvas = document.getElementById("avatar-crop-canvas");
+    const image = avatarCropState.image;
+    const xSlider = document.getElementById("avatar-x-slider");
+    const ySlider = document.getElementById("avatar-y-slider");
+
+    if (!canvas || !image || !xSlider || !ySlider) {
+      return;
+    }
+
+    const minimumScale = Math.max(
+      canvas.width / image.naturalWidth,
+      canvas.height / image.naturalHeight
+    );
+
+    const scale = minimumScale * avatarCropState.zoom;
+    const drawWidth = image.naturalWidth * scale;
+    const drawHeight = image.naturalHeight * scale;
+
+    const maxOffsetX = Math.max(0, (drawWidth - canvas.width) / 2);
+    const maxOffsetY = Math.max(0, (drawHeight - canvas.height) / 2);
+
+    avatarCropState.offsetX = maxOffsetX * (Number(xSlider.value) / 100);
+    avatarCropState.offsetY = maxOffsetY * (Number(ySlider.value) / 100);
+
+    drawAvatarCropPreview();
+  }
+
+  async function handleAvatarFileSelected(event) {
+    const profile = getLoggedInProfile();
+    const file = event.target.files?.[0];
+
+    if (!profile || !file) {
+      return;
+    }
+
+    const extension = getAvatarFileExtension(file);
+
+    if (!extension) {
+      setAvatarMessage("Use JPG, PNG, WEBP or GIF.", false);
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarMessage("Max size is 5 MB.", false);
+      event.target.value = "";
+      return;
+    }
+
+    resetAvatarCropState();
+
+    const objectUrl = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+      avatarCropState.image = image;
+      avatarCropState.file = file;
+      avatarCropState.objectUrl = objectUrl;
+      avatarCropState.zoom = 1;
+      avatarCropState.offsetX = 0;
+      avatarCropState.offsetY = 0;
+
+      const zoomSlider = document.getElementById("avatar-zoom-slider");
+      const xSlider = document.getElementById("avatar-x-slider");
+      const ySlider = document.getElementById("avatar-y-slider");
+
+      if (zoomSlider) {
+        zoomSlider.value = "1";
+      }
+
+      if (xSlider) {
+        xSlider.value = "0";
+      }
+
+      if (ySlider) {
+        ySlider.value = "0";
+      }
+
+      openAvatarCropper();
+      drawAvatarCropPreview();
+      setAvatarMessage("Adjust and save the picture.");
+    };
+
+    image.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setAvatarMessage("Could not load image.", false);
+      event.target.value = "";
+    };
+
+    image.src = objectUrl;
+  }
+
+  function getCroppedAvatarBlob() {
+    return new Promise((resolve) => {
+      const canvas = document.getElementById("avatar-crop-canvas");
+
+      if (!canvas) {
+        resolve(null);
+        return;
+      }
+
+      canvas.toBlob((blob) => {
+        resolve(blob);
+      }, "image/jpeg", 0.92);
+    });
+  }
+
+  async function saveCroppedAvatar() {
+    const profile = getLoggedInProfile();
+
+    if (!profile || !avatarCropState.image) {
+      return;
+    }
+
+    setAvatarMessage("Uploading...");
+
+    const avatarBlob = await getCroppedAvatarBlob();
+
+    if (!avatarBlob) {
+      setAvatarMessage("Could not crop image.", false);
+      return;
+    }
+
+    const filePath = `${profile.id}/avatar.jpg`;
+
+    const { error: uploadError } = await supabaseClient.storage
+      .from("avatars")
+      .upload(filePath, avatarBlob, {
+        cacheControl: "3600",
+        upsert: true,
+        contentType: "image/jpeg"
+      });
+
+    if (uploadError) {
+      console.error("Avatar upload error:", uploadError);
+      setAvatarMessage("Upload failed. Check Console with F12.", false);
+      return;
+    }
+
+    const { data: publicUrlData } = supabaseClient.storage
+      .from("avatars")
+      .getPublicUrl(filePath);
+
+    const avatarUrl = `${publicUrlData.publicUrl}?v=${Date.now()}`;
+
+    const { data: updatedProfile, error: updateError } = await supabaseClient
+      .from("profiles")
+      .update({ avatar_url: avatarUrl })
+      .eq("id", profile.id)
+      .select("id, username, avatar_url, created_at")
+      .single();
+
+    if (updateError) {
+      console.error("Avatar profile update error:", updateError);
+      setAvatarMessage("Profile update failed.", false);
+      return;
+    }
+
+    currentProfile = updatedProfile;
+
+    allProfiles = allProfiles.map(existingProfile => {
+      if (existingProfile.id === updatedProfile.id) {
+        return updatedProfile;
+      }
+
+      return existingProfile;
+    });
+
+    closeAvatarCropper();
+    setAvatarMessage("Picture updated.");
+    updateUI();
+    showSaveConfirmation("Picture updated");
+  }
+
+  async function removeAvatar() {
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      return;
+    }
+
+    setAvatarMessage("Removing...");
+
+    const { data: updatedProfile, error } = await supabaseClient
+      .from("profiles")
+      .update({ avatar_url: null })
+      .eq("id", profile.id)
+      .select("id, username, avatar_url, created_at")
+      .single();
+
+    if (error) {
+      console.error("Remove avatar error:", error);
+      setAvatarMessage("Remove failed.", false);
+      return;
+    }
+
+    currentProfile = updatedProfile;
+
+    allProfiles = allProfiles.map(existingProfile => {
+      if (existingProfile.id === updatedProfile.id) {
+        return updatedProfile;
+      }
+
+      return existingProfile;
+    });
+
+    setAvatarMessage("Picture removed.");
+    updateUI();
+    showSaveConfirmation("Picture removed");
+  }
+
+  function openSidebar() {
+    document.getElementById("sidebar").classList.add("open");
+    document.getElementById("sidebar-overlay").classList.add("show");
+  }
+
+  function closeSidebar() {
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("sidebar-overlay").classList.remove("show");
+  }
+
+  function showPage(pageName) {
+    currentPage = pageName;
+
+    const pages = ["profile", "discover", "feed", "top-movies", "top-shows", "following", "view-profile", "connections"];
+
+    pages.forEach(page => {
+      document.getElementById(`${page}-page`).classList.remove("active");
+    });
+
+    document.getElementById("profile-link").classList.remove("active");
+    document.getElementById("discover-link").classList.remove("active");
+    document.getElementById("feed-link").classList.remove("active");
+    document.getElementById("top-movies-link").classList.remove("active");
+    document.getElementById("top-shows-link").classList.remove("active");
+    document.getElementById("following-link").classList.remove("active");
+
+    document.getElementById(`${pageName}-page`).classList.add("active");
+
+    if (pageName === "profile" || pageName === "connections") {
+      document.getElementById("profile-link").classList.add("active");
+    }
+
+    if (pageName === "discover") {
+      document.getElementById("discover-link").classList.add("active");
+    }
+
+    if (pageName === "feed") {
+      document.getElementById("feed-link").classList.add("active");
+    }
+
+    if (pageName === "top-movies") {
+      document.getElementById("top-movies-link").classList.add("active");
+    }
+
+    if (pageName === "top-shows") {
+      document.getElementById("top-shows-link").classList.add("active");
+    }
+
+    if (pageName === "following" || pageName === "view-profile") {
+      document.getElementById("following-link").classList.add("active");
+    }
+
+    closeSidebar();
+    updateUI();
+  }
+
+  function openAuthModal(mode) {
+    document.getElementById("modal-background").style.display = "flex";
+    setAuthMode(mode);
+    clearAuthMessage();
+  }
+
+  function closeAuthModal() {
+    document.getElementById("modal-background").style.display = "none";
+    clearAuthInputs();
+    clearAuthMessage();
+  }
+
+  function setAuthMode(mode) {
+    const loginTab = document.getElementById("login-tab");
+    const createTab = document.getElementById("create-tab");
+    const loginForm = document.getElementById("login-form");
+    const createForm = document.getElementById("create-form");
+    const modalTitle = document.getElementById("modal-title");
+
+    if (mode === "login") {
+      modalTitle.textContent = "Login";
+      loginTab.classList.add("active");
+      createTab.classList.remove("active");
+      loginForm.classList.add("active");
+      createForm.classList.remove("active");
+    } else {
+      modalTitle.textContent = "Create Profile";
+      createTab.classList.add("active");
+      loginTab.classList.remove("active");
+      createForm.classList.add("active");
+      loginForm.classList.remove("active");
+    }
+
+    clearAuthMessage();
+  }
+
+  function setAuthMessage(message) {
+    document.getElementById("auth-message").textContent = message;
+  }
+
+  function clearAuthMessage() {
+    document.getElementById("auth-message").textContent = "";
+  }
+
+  function clearAuthInputs() {
+    document.getElementById("login-email").value = "";
+    document.getElementById("login-password").value = "";
+    document.getElementById("create-username").value = "";
+    document.getElementById("create-email").value = "";
+    document.getElementById("create-password").value = "";
+  }
+
+  async function createProfile() {
+    const username = document.getElementById("create-username").value.trim();
+    const email = document.getElementById("create-email").value.trim();
+    const password = document.getElementById("create-password").value;
+
+    if (username.length < 3) {
+      setAuthMessage("Username must be at least 3 characters.");
+      return;
+    }
+
+    if (!email.includes("@")) {
+      setAuthMessage("Enter a valid email.");
+      return;
+    }
+
+    if (password.length < 6) {
+      setAuthMessage("Password must be at least 6 characters.");
+      return;
+    }
+
+    const usernameTaken = allProfiles.some(
+      profile => profile.username.toLowerCase() === username.toLowerCase()
+    );
+
+    if (usernameTaken) {
+      setAuthMessage("That username already exists.");
+      return;
+    }
+
+    setAuthMessage("Creating profile...");
+
+    const { data, error } = await supabaseClient.auth.signUp({
+      email: email,
+      password: password,
+      options: {
+        data: {
+          username: username
+        }
+      }
+    });
+
+    if (error) {
+      setAuthMessage("Signup error: " + error.message);
+      return;
+    }
+
+    currentUser = data.user;
+
+    if (!currentUser) {
+      setAuthMessage("Profile created. Try logging in.");
+      return;
+    }
+
+    await loadAllProfiles();
+    await loadAllRatingsFromSupabase();
+    await loadAllFollowsFromSupabase();
+    await loadAllLikesFromSupabase();
+    await loadAllCommentsFromSupabase();
+
+    currentProfile = await getProfileFromSupabase(currentUser.id);
+
+    if (!currentProfile) {
+      setAuthMessage("Profile was created, but could not be loaded yet. Try logging in.");
+      return;
+    }
+
+    closeAuthModal();
+    showPage("profile");
+    resetRatingArea();
+    showSaveConfirmation("Profile created");
+  }
+
+  async function loginProfile() {
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    if (!email || !password) {
+      setAuthMessage("Enter email and password.");
+      return;
+    }
+
+    setAuthMessage("Logging in...");
+
+    const { data, error } = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
+
+    if (error) {
+      setAuthMessage("Login error: " + error.message);
+      return;
+    }
+
+    currentUser = data.user;
+
+    await loadAllProfiles();
+    await loadAllRatingsFromSupabase();
+    await loadAllFollowsFromSupabase();
+    await loadAllLikesFromSupabase();
+    await loadAllCommentsFromSupabase();
+
+    currentProfile = await getProfileFromSupabase(currentUser.id);
+
+    if (!currentProfile) {
+      setAuthMessage("Logged in, but profile could not be loaded.");
+      return;
+    }
+
+    closeAuthModal();
+    showPage("profile");
+    resetRatingArea();
+    showSaveConfirmation("Logged in");
+  }
+
+  async function logout() {
+    await supabaseClient.auth.signOut();
+
+    currentUser = null;
+    currentProfile = null;
+    viewedProfileId = null;
+
+    resetRatingArea();
+    showPage("profile");
+    showSaveConfirmation("Logged out");
+  }
+
+  function updateAccountArea() {
+    const accountArea = document.getElementById("account-area");
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      accountArea.innerHTML = `
+        <button class="top-button" onclick="openAuthModal('login')">Login</button>
+      `;
+      return;
+    }
+
+    accountArea.innerHTML = `
+      <button class="account-user account-profile-button" onclick="showPage('profile')" title="Go to your profile">
+        ${createAvatarHTML(profile, "avatar-small")}
+        <span class="username-display">${escapeHTML(profile.username)}</span>
+      </button>
+      <button class="logout-button" onclick="logout()">Logout</button>
+    `;
+  }
+
+  function updateProfileHeader() {
+    const profile = getLoggedInProfile();
+    const profileHeader = document.getElementById("profile-header");
+
+    if (!profile) {
+      profileHeader.style.display = "none";
+      return;
+    }
+
+    profileHeader.style.display = "block";
+    document.getElementById("profile-header-name").innerHTML = `
+      ${createAvatarHTML(profile, "avatar-large")}
+      <h2>${escapeHTML(profile.username)}</h2>
+    `;
+    document.getElementById("profile-following-count").textContent = getFollowingProfiles(profile).length;
+    document.getElementById("profile-followers-count").textContent = getFollowerCount(profile.id);
+  }
+
+  function updateUI() {
+    const profile = getLoggedInProfile();
+
+    updateAccountArea();
+    updateProfileHeader();
+
+    const noProfileMessage = document.getElementById("no-profile-message");
+    const rateSection = document.getElementById("rate-section");
+    const profileRankingsContainer = document.getElementById("profile-rankings-container");
+
+    if (!profile) {
+      noProfileMessage.style.display = "block";
+      rateSection.style.display = "none";
+      profileRankingsContainer.style.display = "none";
+    } else {
+      noProfileMessage.style.display = "none";
+      rateSection.style.display = "block";
+      profileRankingsContainer.style.display = "grid";
+    }
+
+    displayPersonalRankings();
+    displayDiscoverPage();
+    displayFeedPage();
+    displayGlobalRankings("movie");
+    displayGlobalRankings("show");
+    displayFollowingPage();
+    displayViewedProfile();
+    displayConnectionsPage();
+  }
+
+  function formatCategoryName(category) {
+    return category.charAt(0).toUpperCase() + category.slice(1);
+  }
+
+  function getRatingsObjectFromRow(row) {
+    return {
+      story: row.story,
+      characters: row.characters,
+      acting: row.acting,
+      visuals: row.visuals,
+      rewatchability: row.rewatchability,
+      music: row.music,
+      overall: row.overall
+    };
+  }
+
+  const ratingWeights = {
+    story: 1,
+    characters: 1,
+    acting: 1,
+    visuals: 1,
+    rewatchability: 0.5,
+    music: 0.75,
+    overall: 2
+  };
+
+  function calculateAverage(ratings) {
+    const weightedTotal = ratingCategories.reduce((sum, category) => {
+      const score = Number(ratings[category]) || 0;
+      const weight = ratingWeights[category] || 1;
+
+      return sum + score * weight;
+    }, 0);
+
+    const totalWeight = ratingCategories.reduce((sum, category) => {
+      return sum + (ratingWeights[category] || 1);
+    }, 0);
+
+    return weightedTotal / totalWeight;
+  }
+
+  function getProfileRankedItems(profile, type) {
+    if (!profile) {
+      return [];
+    }
+
+    return allRatings
+      .filter(row => row.user_id === profile.id)
+      .map(row => {
+        const item = database.find(item => Number(item.id) === Number(row.title_id));
+
+        if (!item || item.type !== type) {
+          return null;
+        }
+
+        const ratings = getRatingsObjectFromRow(row);
+
+        return {
+          ...item,
+          ratingId: row.id,
+          ratings: ratings,
+          average: calculateAverage(ratings),
+          ratedAt: row.updated_at || row.created_at,
+          createdAt: row.created_at
+        };
+      })
+      .filter(item => item !== null);
+  }
+
+  function sortProfileRankedItems(items, sortMode) {
+    const sortedItems = [...items];
+
+    if (sortMode === "rating_asc") {
+      return sortedItems.sort((a, b) => a.average - b.average);
+    }
+
+    if (sortMode === "title_az") {
+      return sortedItems.sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    if (sortMode === "title_za") {
+      return sortedItems.sort((a, b) => b.title.localeCompare(a.title));
+    }
+
+    if (sortMode === "newest") {
+      return sortedItems.sort((a, b) => new Date(b.ratedAt || 0) - new Date(a.ratedAt || 0));
+    }
+
+    if (sortMode === "oldest") {
+      return sortedItems.sort((a, b) => new Date(a.ratedAt || 0) - new Date(b.ratedAt || 0));
+    }
+
+    if (sortMode === "year_desc") {
+      return sortedItems.sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
+    }
+
+    if (sortMode === "year_asc") {
+      return sortedItems.sort((a, b) => Number(a.year || 0) - Number(b.year || 0));
+    }
+
+    return sortedItems.sort((a, b) => b.average - a.average);
+  }
+
+  function setProfileSort(scope, type, value) {
+    if (!profileSortSettings[scope]) {
+      return;
+    }
+
+    profileSortSettings[scope][type] = value;
+
+    if (scope === "personal") {
+      displayPersonalRankings();
+    } else {
+      displayViewedProfile();
+    }
+  }
+
+  function syncProfileSortSelect(scope, type) {
+    const select = document.getElementById(`${scope}-${type}-sort`);
+
+    if (select) {
+      select.value = profileSortSettings[scope][type];
+    }
+  }
+
+  function getTopTitle(profile, type) {
+    const rankedItems = getProfileRankedItems(profile, type);
+
+    if (rankedItems.length === 0) {
+      return "None yet";
+    }
+
+    return `${rankedItems[0].title} (${rankedItems[0].average.toFixed(1)})`;
+  }
+
+  function createExpandableRankCard(item, index, detailsPrefix, useAverageLabels, ratingCount) {
+    const detailsId = `${detailsPrefix}-${item.type}-${item.id}`;
+
+    const ratingsHTML = ratingCategories
+      .map(category => {
+        const label = useAverageLabels
+          ? `Average ${formatCategoryName(category)}`
+          : formatCategoryName(category);
+
+        const value = useAverageLabels
+          ? item.ratings[category].toFixed(1)
+          : item.ratings[category];
+
+        return `
+          <div class="aspect ${category}">
+            <span>${label}</span>
+            <span>${value}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    const typeText = item.type === "movie" ? "Movie" : "TV Show";
+
+    let metaText = `${item.year} • ${typeText}`;
+
+    if (ratingCount !== undefined) {
+      metaText += ` • Based on ${ratingCount} rating${ratingCount === 1 ? "" : "s"}`;
+    }
+
+    return `
+      <div class="rank-card" onclick="toggleDetails('${detailsId}')">
+        <div class="rank-header">
+          <div>
+            <p class="rank-number">#${index + 1}</p>
+            <h3 class="title">${escapeHTML(item.title)}</h3>
+            <p class="meta">${metaText}</p>
+          </div>
+
+          <div class="average-score">
+            ${item.average.toFixed(1)}
+          </div>
+        </div>
+
+        <div id="${detailsId}" class="aspects hidden-details">
+          ${ratingsHTML}
+        </div>
+      </div>
+    `;
+  }
+
+
+  function createProfileRankTile(item, index, detailsPrefix) {
+    const typeText = item.type === "movie" ? "Movie" : "TV Show";
+    const rankNumber = index + 1;
+    const rankClass = rankNumber <= 3 ? `rank-${rankNumber}` : "";
+    const flipId = `${detailsPrefix}-flip-${item.id}`;
+    const isOwnProfileCard = detailsPrefix.startsWith("personal");
+
+    const ratingsHTML = ratingCategories
+      .map(category => {
+        return `
+          <div class="aspect ${category}">
+            <span>${formatCategoryName(category)}</span>
+            <span>${item.ratings[category]}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="profile-rank-tile ${rankClass}" onclick="toggleDetails('${flipId}')">
+        <div id="${flipId}" class="profile-rank-card-flip flip-target">
+          <div class="profile-rank-card-flip-inner">
+            <div class="profile-rank-card-face profile-rank-card-front">
+              <div class="profile-rank-tile-rank">#${rankNumber}</div>
+
+              ${isOwnProfileCard ? `
+                <div class="rating-card-actions">
+                  <button class="edit-rating-button" onclick="editOwnRating(${item.id}, event)">
+                    Edit rating
+                  </button>
+                  <button class="delete-rating-button" onclick="deleteOwnRating(${item.id}, event)">
+                    Delete
+                  </button>
+                </div>
+              ` : ""}
+
+              <div class="profile-rank-tile-main">
+                <h3 class="profile-rank-tile-title">${escapeHTML(item.title)}</h3>
+                <div class="profile-rank-tile-meta">${item.year} • ${typeText}</div>
+                <div class="profile-rank-tile-score">${item.average.toFixed(1)}</div>
+              </div>
+            </div>
+
+            <div class="profile-rank-card-face profile-rank-card-back">
+              <h3>${escapeHTML(item.title)}</h3>
+              <div class="aspects profile-rank-tile-details">
+                ${ratingsHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function editOwnRating(itemId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    showPage("profile");
+
+    setTimeout(() => {
+      selectTitle(itemId);
+      const rateSection = document.getElementById("rate-section");
+
+      if (rateSection) {
+        rateSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }, 0);
+  }
+
+  async function deleteOwnRating(itemId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      return;
+    }
+
+    const item = database.find(item => Number(item.id) === Number(itemId));
+
+    const existingRating = allRatings.find(row =>
+      row.user_id === profile.id &&
+      Number(row.title_id) === Number(itemId)
+    );
+
+    if (!existingRating) {
+      showSaveConfirmation("Rating not found");
+      return;
+    }
+
+    const titleText = item ? item.title : "this title";
+    const confirmed = window.confirm(`Are you sure you want to delete your rating for ${titleText}?`);
+
+    if (!confirmed) {
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("ratings")
+      .delete()
+      .eq("id", existingRating.id)
+      .eq("user_id", profile.id);
+
+    if (error) {
+      console.error("Delete rating error:", error);
+      showSaveConfirmation("Delete failed");
+      return;
+    }
+
+    await loadAllRatingsFromSupabase();
+    await loadAllLikesFromSupabase();
+    await loadAllCommentsFromSupabase();
+
+    resetRatingArea();
+
+    if (typeof resetDiscoverRatingArea === "function") {
+      resetDiscoverRatingArea();
+    }
+
+    updateUI();
+    showSaveConfirmation("Rating deleted");
+  }
+
+  function displayPersonalRankings() {
+    const profile = getLoggedInProfile();
+
+    syncProfileSortSelect("personal", "movie");
+    syncProfileSortSelect("personal", "show");
+
+    const movies = sortProfileRankedItems(
+      getProfileRankedItems(profile, "movie"),
+      profileSortSettings.personal.movie
+    );
+
+    const shows = sortProfileRankedItems(
+      getProfileRankedItems(profile, "show"),
+      profileSortSettings.personal.show
+    );
+
+    const movieRankings = document.getElementById("movie-rankings");
+    const showRankings = document.getElementById("show-rankings");
+
+    movieRankings.innerHTML = movies.length === 0
+      ? `<p class="empty-message">No movies rated yet.</p>`
+      : `<div class="profile-rank-grid">${movies.map((item, index) => createProfileRankTile(item, index, "personal-movie")).join("")}</div>`;
+
+    showRankings.innerHTML = shows.length === 0
+      ? `<p class="empty-message">No TV shows rated yet.</p>`
+      : `<div class="profile-rank-grid">${shows.map((item, index) => createProfileRankTile(item, index, "personal-show")).join("")}</div>`;
+  }
+
+  function getGlobalRankedItems(type) {
+    return database
+      .filter(item => item.type === type)
+      .map(item => {
+        const matchingRatings = allRatings.filter(
+          row => Number(row.title_id) === Number(item.id)
+        );
+
+        if (matchingRatings.length === 0) {
+          return null;
+        }
+
+        const categoryAverages = {};
+
+        ratingCategories.forEach(category => {
+          const total = matchingRatings.reduce((sum, row) => {
+            return sum + row[category];
+          }, 0);
+
+          categoryAverages[category] = total / matchingRatings.length;
+        });
+
+        return {
+          ...item,
+          ratings: categoryAverages,
+          average: calculateAverage(categoryAverages),
+          ratingCount: matchingRatings.length
+        };
+      })
+      .filter(item => item !== null)
+      .sort((a, b) => b.average - a.average);
+  }
+
+  function createGlobalRankCard(item, index, type) {
+    const flipId = `global-rank-flip-${type}-${item.id}`;
+    const typeText = item.type === "movie" ? "Movie" : "TV Show";
+    const rankNumber = index + 1;
+    const rankClass = rankNumber <= 3 ? `rank-${rankNumber}` : "";
+
+    const ratingsHTML = ratingCategories
+      .map(category => {
+        return `
+          <div class="aspect ${category}">
+            <span>Average ${formatCategoryName(category)}</span>
+            <span>${item.ratings[category].toFixed(1)}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="global-rank-card ${rankClass}" onclick="toggleDetails('${flipId}')">
+        <div id="${flipId}" class="global-rank-flip flip-target">
+          <div class="global-rank-flip-inner">
+            <div class="global-rank-face global-rank-front">
+              <div class="global-rank-badge">#${rankNumber}</div>
+
+              <div class="global-rank-front-content">
+                <h3 class="global-rank-title">${escapeHTML(item.title)}</h3>
+                <div class="global-rank-score">${item.average.toFixed(1)}</div>
+                <div class="global-rank-meta">
+                  ${item.year} • ${typeText} • Based on ${item.ratingCount} rating${item.ratingCount === 1 ? "" : "s"}
+                </div>
+              </div>
+            </div>
+
+            <div class="global-rank-face global-rank-back">
+              <h3>${escapeHTML(item.title)}</h3>
+              <div class="aspects global-rank-details">
+                ${ratingsHTML}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function displayGlobalRankings(type) {
+    const rankedItems = getGlobalRankedItems(type);
+
+    const container = type === "movie"
+      ? document.getElementById("global-movie-rankings")
+      : document.getElementById("global-show-rankings");
+
+    container.innerHTML = rankedItems.length === 0
+      ? `<p class="empty-message">No ${type === "movie" ? "movies" : "TV shows"} have been rated yet.</p>`
+      : rankedItems.map((item, index) => createGlobalRankCard(item, index, type)).join("");
+  }
+
+  function toggleDetails(detailsId) {
+    const details = document.getElementById(detailsId);
+
+    if (!details) {
+      return;
+    }
+
+    if (details.classList.contains("flip-target")) {
+      details.classList.toggle("flipped");
+      return;
+    }
+
+    details.classList.toggle("open");
+  }
+
+  function displayDiscoverPage() {
+    const profile = getLoggedInProfile();
+    const loginMessage = document.getElementById("discover-login-message");
+    const discoverContent = document.getElementById("discover-content");
+
+    if (!loginMessage || !discoverContent) {
+      return;
+    }
+
+    if (!profile) {
+      loginMessage.style.display = "block";
+      discoverContent.style.display = "none";
+    } else {
+      loginMessage.style.display = "none";
+      discoverContent.style.display = "grid";
+    }
+
+    displayMonthlyTrendingTitles();
+  }
+
+  function getMonthlyTrendingTitles() {
+    const now = Date.now();
+    const thirtyDaysAgo = now - (30 * 24 * 60 * 60 * 1000);
+    const grouped = new Map();
+
+    allRatings.forEach(row => {
+      const dateValue = row.updated_at || row.created_at;
+      const ratingTime = dateValue ? new Date(dateValue).getTime() : 0;
+
+      if (!ratingTime || ratingTime < thirtyDaysAgo) {
+        return;
+      }
+
+      const item = database.find(title => Number(title.id) === Number(row.title_id));
+
+      if (!item) {
+        return;
+      }
+
+      const key = Number(row.title_id);
+
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          ...item,
+          ratingCount: 0,
+          totalAverage: 0
+        });
+      }
+
+      const entry = grouped.get(key);
+      const ratings = getRatingsObjectFromRow(row);
+      entry.ratingCount += 1;
+      entry.totalAverage += calculateAverage(ratings);
+    });
+
+    return Array.from(grouped.values())
+      .map(item => ({
+        ...item,
+        average: item.ratingCount === 0 ? 0 : item.totalAverage / item.ratingCount
+      }))
+      .sort((a, b) => {
+        if (b.ratingCount !== a.ratingCount) {
+          return b.ratingCount - a.ratingCount;
+        }
+
+        return b.average - a.average;
+      });
+  }
+
+  function displayMonthlyTrendingTitles() {
+    const container = document.getElementById("monthly-trending-list");
+
+    if (!container) {
+      return;
+    }
+
+    const items = getMonthlyTrendingTitles();
+
+    if (items.length === 0) {
+      container.innerHTML = `<p class="empty-message">No titles have been rated in the last month yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = `
+      <div class="trending-title-grid">
+        ${items.slice(0, 30).map((item, index) => createDiscoverTitleCard(item, index)).join("")}
+      </div>
+    `;
+  }
+
+  function createDiscoverTitleCard(item, index) {
+    const typeText = item.type === "movie" ? "Movie" : "TV Show";
+
+    return `
+      <div class="discover-title-card">
+        <div class="discover-title-rank">#${index + 1}</div>
+        <h3>${escapeHTML(item.title)}</h3>
+        <div class="discover-title-meta">${item.year} • ${typeText}</div>
+        <div class="discover-title-count">${item.ratingCount} rating${item.ratingCount === 1 ? "" : "s"} this month</div>
+        <div class="discover-title-score">${item.average.toFixed(1)}</div>
+        <button class="discover-title-button" onclick="selectDiscoverTitle(${item.id})">Rate</button>
+      </div>
+    `;
+  }
+
+  function showDiscoverSuggestions(searchText) {
+    const suggestionsBox = document.getElementById("discover-suggestions");
+
+    if (!suggestionsBox) {
+      return;
+    }
+
+    if (searchText.trim() === "") {
+      suggestionsBox.style.display = "none";
+      suggestionsBox.innerHTML = "";
+      return;
+    }
+
+    const matches = database.filter(item =>
+      item.title.toLowerCase().includes(searchText.toLowerCase())
+    );
+
+    suggestionsBox.style.display = "block";
+
+    if (matches.length === 0) {
+      suggestionsBox.innerHTML = `<div class="suggestion-item">No results found</div>`;
+      return;
+    }
+
+    suggestionsBox.innerHTML = matches
+      .slice(0, 12)
+      .map(item => {
+        const typeText = item.type === "movie" ? "Movie" : "TV Show";
+
+        return `
+          <div class="suggestion-item" onclick="selectDiscoverTitle(${item.id})">
+            <div class="suggestion-title">${escapeHTML(item.title)}</div>
+            <div class="suggestion-meta">${item.year} • ${typeText}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function selectDiscoverTitle(itemId) {
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      openAuthModal("login");
+      return;
+    }
+
+    selectedItemId = Number(itemId);
+
+    const item = database.find(title => Number(title.id) === Number(itemId));
+
+    if (!item) {
+      return;
+    }
+
+    const typeText = item.type === "movie" ? "Movie" : "TV Show";
+
+    document.getElementById("discover-title-search").value = item.title;
+    document.getElementById("discover-suggestions").style.display = "none";
+
+    document.getElementById("discover-selected-title").style.display = "block";
+    document.getElementById("discover-selected-title").textContent =
+      `Selected: ${item.title} (${item.year}) - ${typeText}`;
+
+    document.getElementById("discover-rating-form").style.display = "grid";
+    document.getElementById("discover-save-rating-button").style.display = "block";
+
+    loadDiscoverSelectedTitleRating();
+  }
+
+  function clearDiscoverRatingInputs() {
+    ratingCategories.forEach(category => {
+      const input = document.getElementById(`discover-${category}-input`);
+
+      if (!input) {
+        return;
+      }
+
+      input.value = "";
+      input.dataset.lastValid = "";
+    });
+  }
+
+  function loadDiscoverSelectedTitleRating() {
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      return;
+    }
+
+    const existingRating = allRatings.find(row =>
+      row.user_id === profile.id &&
+      Number(row.title_id) === Number(selectedItemId)
+    );
+
+    if (!existingRating) {
+      clearDiscoverRatingInputs();
+      return;
+    }
+
+    ratingCategories.forEach(category => {
+      const input = document.getElementById(`discover-${category}-input`);
+
+      if (!input) {
+        return;
+      }
+
+      input.value = existingRating[category];
+      input.dataset.lastValid = existingRating[category];
+    });
+  }
+
+  function resetDiscoverRatingArea() {
+    selectedItemId = null;
+
+    const searchInput = document.getElementById("discover-title-search");
+    const suggestions = document.getElementById("discover-suggestions");
+    const selectedTitle = document.getElementById("discover-selected-title");
+    const ratingForm = document.getElementById("discover-rating-form");
+    const saveButton = document.getElementById("discover-save-rating-button");
+
+    if (searchInput) {
+      searchInput.value = "";
+    }
+
+    if (suggestions) {
+      suggestions.style.display = "none";
+      suggestions.innerHTML = "";
+    }
+
+    if (selectedTitle) {
+      selectedTitle.style.display = "none";
+      selectedTitle.textContent = "";
+    }
+
+    if (ratingForm) {
+      ratingForm.style.display = "none";
+    }
+
+    if (saveButton) {
+      saveButton.style.display = "none";
+    }
+
+    clearDiscoverRatingInputs();
+  }
+
+  async function saveDiscoverRating() {
+    const profile = getLoggedInProfile();
+
+    if (!profile || selectedItemId === null) {
+      return;
+    }
+
+    const inputIds = ratingCategories.map(category => `discover-${category}-input`);
+
+    if (!areScoreInputsFilled(inputIds)) {
+      showSaveConfirmation(getEmptyScoreInputMessage());
+      return;
+    }
+
+    const ratingRow = {
+      user_id: profile.id,
+      title_id: selectedItemId,
+      story: getScoreInputValue("discover-story-input"),
+      characters: getScoreInputValue("discover-characters-input"),
+      acting: getScoreInputValue("discover-acting-input"),
+      visuals: getScoreInputValue("discover-visuals-input"),
+      rewatchability: getScoreInputValue("discover-rewatchability-input"),
+      music: getScoreInputValue("discover-music-input"),
+      overall: getScoreInputValue("discover-overall-input"),
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await supabaseClient
+      .from("ratings")
+      .upsert(ratingRow, {
+        onConflict: "user_id,title_id"
+      });
+
+    if (error) {
+      console.error("Rating save error:", error);
+      showSaveConfirmation("Save failed");
+      return;
+    }
+
+    await loadAllRatingsFromSupabase();
+
+    resetDiscoverRatingArea();
+    updateUI();
+    showSaveConfirmation("Rating saved");
+  }
+
+  function showSuggestions(searchText) {
+    const suggestionsBox = document.getElementById("suggestions");
+    const profile = getLoggedInProfile();
+    const query = searchText.trim().toLowerCase();
+
+    if (!profile || query === "") {
+      suggestionsBox.style.display = "none";
+      suggestionsBox.innerHTML = "";
+      return;
+    }
+
+    const matches = database
+      .filter(item => item.title.toLowerCase().includes(query))
+      .sort((a, b) => {
+        const aStarts = a.title.toLowerCase().startsWith(query) ? 0 : 1;
+        const bStarts = b.title.toLowerCase().startsWith(query) ? 0 : 1;
+
+        if (aStarts !== bStarts) {
+          return aStarts - bStarts;
+        }
+
+        return a.title.localeCompare(b.title);
+      })
+      .slice(0, 12);
+
+    suggestionsBox.style.display = "block";
+
+    if (matches.length === 0) {
+      suggestionsBox.innerHTML = `<div class="suggestion-item">No titles found</div>`;
+      return;
+    }
+
+    suggestionsBox.innerHTML = matches
+      .map(item => {
+        const typeText = item.type === "movie" ? "Movie" : "TV Show";
+        const existingRating = allRatings.find(row =>
+          row.user_id === profile.id &&
+          Number(row.title_id) === Number(item.id)
+        );
+        const ratingText = existingRating
+          ? ` • Your rating: ${calculateAverage(getRatingsObjectFromRow(existingRating)).toFixed(1)}`
+          : "";
+
+        return `
+          <div class="suggestion-item" onclick="selectTitle(${item.id})">
+            <div class="suggestion-title">${escapeHTML(item.title)}</div>
+            <div class="suggestion-meta">${item.year} • ${typeText}${ratingText}</div>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function selectTitle(itemId) {
+    selectedItemId = Number(itemId);
+
+    const item = database.find(item => Number(item.id) === Number(itemId));
+
+    if (!item) {
+      return;
+    }
+
+    const typeText = item.type === "movie" ? "Movie" : "TV Show";
+
+    document.getElementById("title-search").value = item.title;
+    document.getElementById("suggestions").style.display = "none";
+
+    document.getElementById("selected-title").style.display = "block";
+    document.getElementById("selected-title").textContent =
+      `Selected: ${item.title} (${item.year}) - ${typeText}`;
+
+    document.getElementById("rating-form").style.display = "grid";
+    document.getElementById("save-rating-button").style.display = "block";
+
+    const collapseButton = document.getElementById("rating-collapse-button");
+    if (collapseButton) {
+      collapseButton.style.display = "block";
+    }
+
+    loadSelectedTitleRating();
+  }
+
+  function clearRatingInputs() {
+    ratingCategories.forEach(category => {
+      const input = document.getElementById(`${category}-input`);
+      input.value = "";
+      input.dataset.lastValid = "";
+    });
+  }
+
+  function loadSelectedTitleRating() {
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      return;
+    }
+
+    const existingRating = allRatings.find(row =>
+      row.user_id === profile.id &&
+      Number(row.title_id) === Number(selectedItemId)
+    );
+
+    if (!existingRating) {
+      clearRatingInputs();
+      return;
+    }
+
+    ratingCategories.forEach(category => {
+      const input = document.getElementById(`${category}-input`);
+      input.value = existingRating[category];
+      input.dataset.lastValid = existingRating[category];
+    });
+  }
+
+  function collapseRatingEditor() {
+    selectedItemId = null;
+
+    const searchInput = document.getElementById("title-search");
+    const suggestions = document.getElementById("suggestions");
+    const selectedTitle = document.getElementById("selected-title");
+    const ratingForm = document.getElementById("rating-form");
+    const saveButton = document.getElementById("save-rating-button");
+    const collapseButton = document.getElementById("rating-collapse-button");
+
+    if (searchInput) {
+      searchInput.value = "";
+      searchInput.focus();
+    }
+
+    if (suggestions) {
+      suggestions.style.display = "none";
+      suggestions.innerHTML = "";
+    }
+
+    if (selectedTitle) {
+      selectedTitle.style.display = "none";
+      selectedTitle.textContent = "";
+    }
+
+    if (ratingForm) {
+      ratingForm.style.display = "none";
+    }
+
+    if (saveButton) {
+      saveButton.style.display = "none";
+    }
+
+    if (collapseButton) {
+      collapseButton.style.display = "none";
+    }
+
+    clearRatingInputs();
+  }
+
+  function resetRatingArea() {
+    selectedItemId = null;
+
+    document.getElementById("title-search").value = "";
+    document.getElementById("suggestions").style.display = "none";
+    document.getElementById("selected-title").style.display = "none";
+    document.getElementById("rating-form").style.display = "none";
+    document.getElementById("save-rating-button").style.display = "none";
+
+    const collapseButton = document.getElementById("rating-collapse-button");
+    if (collapseButton) {
+      collapseButton.style.display = "none";
+    }
+
+    clearRatingInputs();
+  }
+
+  function getScoreInputValue(id) {
+    const input = document.getElementById(id);
+
+    if (!input || input.value.trim() === "") {
+      return 0;
+    }
+
+    return Number(input.value);
+  }
+
+  function areScoreInputsFilled(inputIds) {
+    return inputIds.every(id => {
+      const input = document.getElementById(id);
+      return input && input.value.trim() !== "";
+    });
+  }
+
+  function getEmptyScoreInputMessage() {
+    return "Fill all scores";
+  }
+
+  async function saveRating() {
+    const profile = getLoggedInProfile();
+
+    if (!profile || selectedItemId === null) {
+      return;
+    }
+
+    const inputIds = ratingCategories.map(category => `${category}-input`);
+
+    if (!areScoreInputsFilled(inputIds)) {
+      showSaveConfirmation(getEmptyScoreInputMessage());
+      return;
+    }
+
+    const ratingRow = {
+      user_id: profile.id,
+      title_id: selectedItemId,
+      story: getScoreInputValue("story-input"),
+      characters: getScoreInputValue("characters-input"),
+      acting: getScoreInputValue("acting-input"),
+      visuals: getScoreInputValue("visuals-input"),
+      rewatchability: getScoreInputValue("rewatchability-input"),
+      music: getScoreInputValue("music-input"),
+      overall: getScoreInputValue("overall-input"),
+      updated_at: new Date().toISOString()
+    };
+
+    const { error } = await supabaseClient
+      .from("ratings")
+      .upsert(ratingRow, {
+        onConflict: "user_id,title_id"
+      });
+
+    if (error) {
+      console.error("Rating save error:", error);
+      showSaveConfirmation("Save failed");
+      return;
+    }
+
+    await loadAllRatingsFromSupabase();
+
+    resetRatingArea();
+    updateUI();
+    showSaveConfirmation("Rating saved");
+  }
+
+  function createFollowButton(profile, extraClass = "") {
+    const loggedInProfile = getLoggedInProfile();
+
+    if (!loggedInProfile || loggedInProfile.id === profile.id) {
+      return "";
+    }
+
+    const alreadyFollowing = isFollowing(loggedInProfile.id, profile.id);
+
+    return `
+      <button
+        class="follow-button ${alreadyFollowing ? "following" : ""} ${extraClass}"
+        onclick="followUser('${profile.id}', event)"
+        title="${alreadyFollowing ? "Click to unfollow" : "Click to follow"}"
+      >
+        ${alreadyFollowing ? "Following" : "Follow"}
+      </button>
+    `;
+  }
+
+  function createProfileCard(profile) {
+    const topMovie = getTopTitle(profile, "movie");
+    const topShow = getTopTitle(profile, "show");
+
+    return `
+      <div class="follow-card" onclick="viewProfile('${profile.id}')">
+        <div class="follow-card-top">
+          <div class="user-suggestion-info">
+            ${createAvatarHTML(profile, "avatar-medium")}
+            <div>
+              <h3>${escapeHTML(profile.username)}</h3>
+              <p><strong>Top Movie:</strong> ${escapeHTML(topMovie)}</p>
+              <p><strong>Top TV Show:</strong> ${escapeHTML(topShow)}</p>
+            </div>
+          </div>
+          ${createFollowButton(profile)}
+        </div>
+      </div>
+    `;
+  }
+
+  function showUserSuggestions(searchText) {
+    const suggestionsBox = document.getElementById("user-suggestions");
+    const loggedInProfile = getLoggedInProfile();
+
+    if (!loggedInProfile) {
+      suggestionsBox.style.display = "none";
+      suggestionsBox.innerHTML = "";
+      return;
+    }
+
+    if (searchText.trim().length < 3) {
+      suggestionsBox.style.display = "none";
+      suggestionsBox.innerHTML = "";
+      return;
+    }
+
+    const matches = allProfiles.filter(profile => {
+      const isSelf = profile.id === loggedInProfile.id;
+      const matchesSearch = profile.username.toLowerCase().includes(searchText.toLowerCase());
+
+      return matchesSearch && !isSelf;
+    });
+
+    suggestionsBox.style.display = "block";
+
+    if (matches.length === 0) {
+      suggestionsBox.innerHTML = `<div class="suggestion-item">No users found</div>`;
+      return;
+    }
+
+    suggestionsBox.innerHTML = matches
+      .map(profile => {
+        return `
+          <div class="suggestion-item user-suggestion-row">
+            <div class="user-suggestion-info clickable-profile" onclick="viewProfile('${profile.id}')">
+              ${createAvatarHTML(profile, "avatar-medium")}
+              <div>
+                <div class="suggestion-title">${escapeHTML(profile.username)}</div>
+                <div class="suggestion-meta">${isFollowing(loggedInProfile.id, profile.id) ? "You follow this user" : "Not following yet"}</div>
+              </div>
+            </div>
+            ${createFollowButton(profile)}
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  async function followUser(profileId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const loggedInProfile = getLoggedInProfile();
+    const profileToFollow = getProfileById(profileId);
+
+    if (!loggedInProfile || !profileToFollow) {
+      return;
+    }
+
+    if (loggedInProfile.id === profileToFollow.id) {
+      setFollowMessage("You cannot follow yourself.", false);
+      return;
+    }
+
+    const alreadyFollowing = isFollowing(loggedInProfile.id, profileToFollow.id);
+
+    if (alreadyFollowing) {
+      const { error } = await supabaseClient
+        .from("follows")
+        .delete()
+        .eq("follower_id", loggedInProfile.id)
+        .eq("following_id", profileToFollow.id);
+
+      if (error) {
+        console.error("Unfollow error:", error);
+        setFollowMessage("Unfollow failed. Check Console with F12.", false);
+        showSaveConfirmation("Unfollow failed");
+        return;
+      }
+
+      await loadAllFollowsFromSupabase();
+
+      setFollowMessage(`You unfollowed ${profileToFollow.username}.`, true);
+
+      const userSearch = document.getElementById("user-search");
+      if (userSearch && userSearch.value.trim().length >= 3) {
+        showUserSuggestions(userSearch.value);
+      }
+
+      updateUI();
+      showSaveConfirmation("Unfollowed");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("follows")
+      .insert({
+        follower_id: loggedInProfile.id,
+        following_id: profileToFollow.id
+      });
+
+    if (error) {
+      console.error("Follow save error:", error);
+      setFollowMessage("Follow failed. Check Console with F12.", false);
+      showSaveConfirmation("Follow failed");
+      return;
+    }
+
+    await loadAllFollowsFromSupabase();
+
+    setFollowMessage(`You are now following ${profileToFollow.username}.`, true);
+
+    const userSearch = document.getElementById("user-search");
+    if (userSearch && userSearch.value.trim().length >= 3) {
+      showUserSuggestions(userSearch.value);
+    }
+
+    updateUI();
+    showSaveConfirmation("Followed");
+  }
+
+  function setFollowMessage(message, success) {
+    const followMessage = document.getElementById("follow-message");
+
+    followMessage.textContent = message;
+
+    if (success) {
+      followMessage.classList.add("success");
+    } else {
+      followMessage.classList.remove("success");
+    }
+  }
+
+  async function openFeedPage() {
+    await loadAllRatingsFromSupabase();
+    await loadAllLikesFromSupabase();
+    await loadAllCommentsFromSupabase();
+    showPage("feed");
+  }
+
+  async function refreshFeed() {
+    await loadAllRatingsFromSupabase();
+    await loadAllLikesFromSupabase();
+    await loadAllCommentsFromSupabase();
+    displayFeedPage();
+    showSaveConfirmation("Feed refreshed");
+  }
+
+  function formatReviewDate(value) {
+    if (!value) {
+      return "some time ago";
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return "some time ago";
+    }
+
+    const secondsAgo = Math.floor((Date.now() - date.getTime()) / 1000);
+
+    if (secondsAgo < 10) {
+      return "just now";
+    }
+
+    if (secondsAgo < 60) {
+      return `${secondsAgo} seconds ago`;
+    }
+
+    const minutesAgo = Math.floor(secondsAgo / 60);
+
+    if (minutesAgo < 60) {
+      return `${minutesAgo} minute${minutesAgo === 1 ? "" : "s"} ago`;
+    }
+
+    const hoursAgo = Math.floor(minutesAgo / 60);
+
+    if (hoursAgo < 24) {
+      return `${hoursAgo} hour${hoursAgo === 1 ? "" : "s"} ago`;
+    }
+
+    const daysAgo = Math.floor(hoursAgo / 24);
+
+    if (daysAgo < 7) {
+      return `${daysAgo} day${daysAgo === 1 ? "" : "s"} ago`;
+    }
+
+    const weeksAgo = Math.floor(daysAgo / 7);
+
+    if (weeksAgo < 5) {
+      return `${weeksAgo} week${weeksAgo === 1 ? "" : "s"} ago`;
+    }
+
+    const monthsAgo = Math.floor(daysAgo / 30);
+
+    if (monthsAgo < 12) {
+      return `${monthsAgo} month${monthsAgo === 1 ? "" : "s"} ago`;
+    }
+
+    const yearsAgo = Math.floor(daysAgo / 365);
+
+    return `${yearsAgo} year${yearsAgo === 1 ? "" : "s"} ago`;
+  }
+
+  function getLatestReviewsFromFollowing(profile) {
+    if (!profile) {
+      return [];
+    }
+
+    const followingIds = getFollowingProfiles(profile).map(followedProfile => followedProfile.id);
+
+    if (followingIds.length === 0) {
+      return [];
+    }
+
+    return allRatings
+      .filter(row => followingIds.includes(row.user_id))
+      .filter(row => getProfileById(row.user_id))
+      .filter(row => database.find(item => Number(item.id) === Number(row.title_id)))
+      .sort((a, b) => {
+        const aTime = new Date(a.updated_at || a.created_at || 0).getTime();
+        const bTime = new Date(b.updated_at || b.created_at || 0).getTime();
+        return bTime - aTime;
+      });
+  }
+
+  function getLikeCountForRating(ratingId) {
+    return allLikes.filter(like => Number(like.rating_id) === Number(ratingId)).length;
+  }
+
+  function currentUserHasLikedRating(ratingId) {
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      return false;
+    }
+
+    return allLikes.some(like =>
+      Number(like.rating_id) === Number(ratingId) &&
+      like.user_id === profile.id
+    );
+  }
+
+  async function toggleRatingLike(ratingId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      showSaveConfirmation("Log in first");
+      return;
+    }
+
+    const alreadyLiked = currentUserHasLikedRating(ratingId);
+
+    if (alreadyLiked) {
+      const { error } = await supabaseClient
+        .from("rating_likes")
+        .delete()
+        .eq("rating_id", Number(ratingId))
+        .eq("user_id", profile.id);
+
+      if (error) {
+        console.error("Unlike error:", error);
+        showSaveConfirmation("Unlike failed");
+        return;
+      }
+
+      await loadAllLikesFromSupabase();
+      displayFeedPage();
+      showSaveConfirmation("Unliked");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("rating_likes")
+      .insert({
+        rating_id: Number(ratingId),
+        user_id: profile.id
+      });
+
+    if (error) {
+      console.error("Like error:", error);
+      showSaveConfirmation("Like failed");
+      return;
+    }
+
+    await loadAllLikesFromSupabase();
+    displayFeedPage();
+    showSaveConfirmation("Liked");
+  }
+
+  function getCommentsForRating(ratingId) {
+    return allComments
+      .filter(comment => Number(comment.rating_id) === Number(ratingId))
+      .sort((a, b) => {
+        const aTime = new Date(a.created_at || 0).getTime();
+        const bTime = new Date(b.created_at || 0).getTime();
+        return bTime - aTime;
+      });
+  }
+
+  function getCommentCountForRating(ratingId) {
+    return getCommentsForRating(ratingId).length;
+  }
+
+  function toggleCommentsSection(ratingId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const section = document.getElementById(`comments-${ratingId}`);
+    const toggleButton = document.getElementById(`show-comments-button-${ratingId}`);
+
+    if (!section) {
+      return;
+    }
+
+    const isOpen = section.classList.toggle("open");
+
+    if (toggleButton) {
+      toggleButton.classList.toggle("open", isOpen);
+      toggleButton.innerHTML = isOpen
+        ? `Hide comments <span class="show-comments-arrow">⌄</span>`
+        : `Show comments <span class="show-comments-arrow">⌄</span>`;
+    }
+  }
+
+  function stopReviewClick(event) {
+    if (event) {
+      event.stopPropagation();
+    }
+  }
+
+  async function submitRatingComment(ratingId, event) {
+    if (event) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      showSaveConfirmation("Log in first");
+      return;
+    }
+
+    const input = document.getElementById(`comment-input-${ratingId}`);
+
+    if (!input) {
+      return;
+    }
+
+    const commentText = input.value.trim();
+
+    if (commentText.length === 0) {
+      showSaveConfirmation("Write a comment");
+      return;
+    }
+
+    if (commentText.length > 500) {
+      showSaveConfirmation("Max 500 chars");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("rating_comments")
+      .insert({
+        rating_id: Number(ratingId),
+        user_id: profile.id,
+        comment_text: commentText
+      });
+
+    if (error) {
+      console.error("Comment save error:", error);
+      showSaveConfirmation("Comment failed");
+      return;
+    }
+
+    input.value = "";
+    await loadAllCommentsFromSupabase();
+    displayFeedPage();
+
+    const section = document.getElementById(`comments-${ratingId}`);
+    if (section) {
+      section.classList.add("open");
+      const commentsList = section.querySelector(".comments-list");
+      if (commentsList) {
+        commentsList.scrollTop = 0;
+      }
+    }
+
+    showSaveConfirmation("Comment posted");
+  }
+
+  async function deleteRatingComment(commentId, ratingId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      showSaveConfirmation("Log in first");
+      return;
+    }
+
+    const { error } = await supabaseClient
+      .from("rating_comments")
+      .delete()
+      .eq("id", Number(commentId))
+      .eq("user_id", profile.id);
+
+    if (error) {
+      console.error("Delete comment error:", error);
+      showSaveConfirmation("Delete failed");
+      return;
+    }
+
+    await loadAllCommentsFromSupabase();
+    displayFeedPage();
+
+    const section = document.getElementById(`comments-${ratingId}`);
+    if (section) {
+      section.classList.add("open");
+      const commentsList = section.querySelector(".comments-list");
+      if (commentsList) {
+        commentsList.scrollTop = 0;
+      }
+    }
+
+    showSaveConfirmation("Comment deleted");
+  }
+
+  function createCommentHTML(comment, ratingId) {
+    const commenter = getProfileById(comment.user_id);
+    const profile = getLoggedInProfile();
+
+    if (!commenter) {
+      return "";
+    }
+
+    const canDelete = profile && profile.id === comment.user_id;
+
+    return `
+      <div class="comment-item" onclick="stopReviewClick(event)">
+        ${createAvatarHTML(commenter, "avatar-small")}
+        <div class="comment-body">
+          <div class="comment-top-line">
+            <span class="comment-username">${escapeHTML(commenter.username)}</span>
+            <span class="comment-time">${formatReviewDate(comment.created_at)}</span>
+            ${canDelete ? `
+              <button class="delete-comment-button" onclick="deleteRatingComment('${comment.id}', '${ratingId}', event)">
+                Delete
+              </button>
+            ` : ""}
+          </div>
+          <div class="comment-text">${escapeHTML(comment.comment_text)}</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function createCommentsSection(row) {
+    if (!row.id) {
+      return "";
+    }
+
+    const comments = getCommentsForRating(row.id);
+    const commentsHTML = comments.length === 0
+      ? `<p class="empty-message">No comments yet.</p>`
+      : comments.map(comment => createCommentHTML(comment, row.id)).join("");
+
+    return `
+      <div id="comments-${row.id}" class="comments-section feed-comments-panel" onclick="stopReviewClick(event)">
+        <div class="feed-comments-title">
+          <span>Comments</span>
+          <button class="feed-close-comments-button" onclick="toggleCommentsSection('${row.id}', event)">×</button>
+        </div>
+
+        <div class="comments-list">
+          ${commentsHTML}
+        </div>
+
+        <form class="comment-form" onsubmit="submitRatingComment('${row.id}', event)">
+          ${createAvatarHTML(getLoggedInProfile(), "avatar-small")}
+          <input
+            id="comment-input-${row.id}"
+            type="text"
+            maxlength="500"
+            placeholder="Write a comment..."
+            onclick="stopReviewClick(event)"
+          >
+          <button type="submit">Post</button>
+        </form>
+      </div>
+    `;
+  }
+
+
+  function createFeedReviewCard(row, index) {
+    const reviewer = getProfileById(row.user_id);
+    const item = database.find(item => Number(item.id) === Number(row.title_id));
+
+    if (!reviewer || !item) {
+      return "";
+    }
+
+    const ratings = getRatingsObjectFromRow(row);
+    const average = calculateAverage(ratings);
+    const typeText = item.type === "movie" ? "Movie" : "TV Show";
+    const dateText = formatReviewDate(row.updated_at || row.created_at);
+    const flipId = `feed-review-flip-${row.id || `${row.user_id}-${row.title_id}`}`;
+    const likeCount = row.id ? getLikeCountForRating(row.id) : 0;
+    const likedByCurrentUser = row.id ? currentUserHasLikedRating(row.id) : false;
+    const likeButtonText = likedByCurrentUser ? "♥" : "♡";
+    const likeClass = likedByCurrentUser ? "like-button liked feed-icon-button" : "like-button feed-icon-button";
+    const commentCount = row.id ? getCommentCountForRating(row.id) : 0;
+
+    const ratingsHTML = ratingCategories
+      .map(category => {
+        return `
+          <div class="aspect ${category}">
+            <span>${formatCategoryName(category)}</span>
+            <span>${ratings[category]}</span>
+          </div>
+        `;
+      })
+      .join("");
+
+    return `
+      <div class="rank-card feed-review-card">
+        <div class="feed-review-layout">
+          <div class="feed-review-center-area">
+            <div id="${flipId}" class="feed-review-flip" onclick="toggleFeedCardFlip('${flipId}', event)">
+              <div class="feed-review-flip-inner">
+                <div class="feed-review-face feed-review-front">
+                  <div class="feed-review-user-row">
+                    <div class="feed-review-user-left">
+                      ${createAvatarHTML(reviewer, "avatar-medium")}
+                      <div class="feed-review-user-text">
+                        <div class="feed-review-username">${escapeHTML(reviewer.username)}</div>
+                        <div class="feed-review-action-text">rated this ${dateText}</div>
+                      </div>
+                    </div>
+
+                    <button class="feed-review-profile-button" onclick="viewProfileFromReview('${reviewer.id}', event)">
+                      View profile
+                    </button>
+                  </div>
+
+                  <div class="feed-review-front-center">
+                    <h3 class="feed-review-title-main">${escapeHTML(item.title)}</h3>
+                    <div class="feed-review-score-main">${average.toFixed(1)}</div>
+                    <div class="feed-review-meta-center">${item.year} • ${typeText}</div>
+                  </div>
+                </div>
+
+                <div class="feed-review-face feed-review-back">
+                  <h3 class="feed-review-back-title">Detailed rating</h3>
+
+                  <div class="aspects feed-rating-details">
+                    ${ratingsHTML}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          ${row.id ? `
+            <div class="feed-side-actions" onclick="stopReviewClick(event)">
+              <button class="${likeClass}" title="${likedByCurrentUser ? "Unlike" : "Like"}" onclick="toggleRatingLike('${row.id}', event)">
+                ${likeButtonText}
+              </button>
+              <div class="feed-action-label">${likeCount} like${likeCount === 1 ? "" : "s"}</div>
+
+              <button class="comment-button feed-icon-button" title="Comments" onclick="toggleCommentsSection('${row.id}', event)">
+                💬
+              </button>
+              <div class="feed-action-label">${commentCount} comment${commentCount === 1 ? "" : "s"}</div>
+            </div>
+
+            ${createCommentsSection(row)}
+          ` : ""}
+        </div>
+      </div>
+    `;
+  }
+
+  function toggleFeedCardFlip(flipId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    const flipCard = document.getElementById(flipId);
+
+    if (!flipCard) {
+      return;
+    }
+
+    flipCard.classList.toggle("flipped");
+  }
+
+
+  function viewProfileFromReview(profileId, event) {
+    if (event) {
+      event.stopPropagation();
+    }
+
+    viewProfile(profileId);
+  }
+
+  function displayFeedPage() {
+    const profile = getLoggedInProfile();
+    const loginMessage = document.getElementById("feed-login-message");
+    const feedContent = document.getElementById("feed-content");
+    const feedList = document.getElementById("feed-list");
+
+    if (!loginMessage || !feedContent || !feedList) {
+      return;
+    }
+
+    if (!profile) {
+      loginMessage.style.display = "block";
+      feedContent.style.display = "none";
+      return;
+    }
+
+    loginMessage.style.display = "none";
+    feedContent.style.display = "block";
+
+    const followingProfiles = getFollowingProfiles(profile);
+
+    if (followingProfiles.length === 0) {
+      feedList.innerHTML = `
+        <p class="empty-message">You are not following anyone yet.</p>
+        <button class="small-button" onclick="showPage('following')">Search People</button>
+      `;
+      return;
+    }
+
+    const reviews = getLatestReviewsFromFollowing(profile);
+
+    if (reviews.length === 0) {
+      feedList.innerHTML = `<p class="empty-message">The people you follow have not rated anything yet.</p>`;
+      return;
+    }
+
+    feedList.innerHTML = reviews
+      .map((row, index) => createFeedReviewCard(row, index))
+      .join("");
+
+    setupFastFeedSnap();
+  }
+
+  function displayFollowingPage() {
+    const profile = getLoggedInProfile();
+
+    const loginMessage = document.getElementById("following-login-message");
+    const followingContent = document.getElementById("following-content");
+    const followingList = document.getElementById("following-list");
+
+    if (!profile) {
+      loginMessage.style.display = "block";
+      followingContent.style.display = "none";
+      return;
+    }
+
+    loginMessage.style.display = "none";
+    followingContent.style.display = "grid";
+
+    followingList.innerHTML = `
+      <div class="connection-actions">
+        <button class="small-button" onclick="openOwnConnections('following')">
+          Following (${getFollowingProfiles(profile).length})
+        </button>
+        <button class="small-button" onclick="openOwnConnections('followers')">
+          Followers (${getFollowerCount(profile.id)})
+        </button>
+      </div>
+    `;
+  }
+
+  function openOwnConnections(mode) {
+    const profile = getLoggedInProfile();
+
+    if (!profile) {
+      return;
+    }
+
+    openConnectionsPage(mode, profile.id, "profile");
+  }
+
+  function openConnectionsPage(mode, profileId, backPage) {
+    if (!profileId) {
+      return;
+    }
+
+    connectionsMode = mode;
+    connectionsProfileId = profileId;
+    connectionsBackPage = backPage || currentPage || "profile";
+
+    showPage("connections");
+  }
+
+  function goBackFromConnections() {
+    showPage(connectionsBackPage || "profile");
+  }
+
+  function displayConnectionsPage() {
+    const targetProfile = getProfileById(connectionsProfileId) || getLoggedInProfile();
+    const title = document.getElementById("connections-title");
+    const subtitle = document.getElementById("connections-subtitle");
+    const listTitle = document.getElementById("connections-list-title");
+    const list = document.getElementById("connections-list");
+
+    if (!title || !subtitle || !listTitle || !list) {
+      return;
+    }
+
+    if (!targetProfile) {
+      title.textContent = "Connections";
+      subtitle.textContent = "No profile selected.";
+      listTitle.textContent = "Users";
+      list.innerHTML = `<p class="empty-message">No profile selected.</p>`;
+      return;
+    }
+
+    const profiles = connectionsMode === "followers"
+      ? getFollowerProfiles(targetProfile)
+      : getFollowingProfiles(targetProfile);
+
+    const label = connectionsMode === "followers" ? "Followers" : "Following";
+
+    title.innerHTML = `
+      <span class="heading-with-avatar">
+        ${createAvatarHTML(targetProfile, "avatar-medium")}
+        <span>${escapeHTML(targetProfile.username)}'s ${label}</span>
+      </span>
+    `;
+    subtitle.textContent = `${profiles.length} ${profiles.length === 1 ? "user" : "users"}`;
+    listTitle.textContent = label;
+
+    if (profiles.length === 0) {
+      list.innerHTML = `<p class="empty-message">No ${label.toLowerCase()} yet.</p>`;
+      return;
+    }
+
+    list.innerHTML = profiles
+      .map(profile => createProfileCard(profile))
+      .join("");
+  }
+
+  function viewProfile(profileId) {
+    viewedProfileId = profileId;
+    showPage("view-profile");
+  }
+
+  function displayViewedProfile() {
+    const viewedProfile = getProfileById(viewedProfileId);
+
+    const name = document.getElementById("view-profile-name");
+    const followingCount = document.getElementById("view-profile-following-count");
+    const followersCount = document.getElementById("view-profile-followers-count");
+    const movieContainer = document.getElementById("view-profile-movies");
+    const showContainer = document.getElementById("view-profile-shows");
+
+    if (!viewedProfile) {
+      name.textContent = "Profile";
+      followingCount.textContent = "0";
+      followersCount.textContent = "0";
+      movieContainer.innerHTML = `<p class="empty-message">No profile selected.</p>`;
+      showContainer.innerHTML = `<p class="empty-message">No profile selected.</p>`;
+      return;
+    }
+
+    name.innerHTML = `
+      <span class="heading-with-avatar">
+        ${createAvatarHTML(viewedProfile, "avatar-large")}
+        <span>${escapeHTML(viewedProfile.username)}'s Profile</span>
+      </span>
+    `;
+    followingCount.textContent = getFollowingProfiles(viewedProfile).length;
+    followersCount.textContent = getFollowerCount(viewedProfile.id);
+
+    syncProfileSortSelect("view", "movie");
+    syncProfileSortSelect("view", "show");
+
+    const movies = sortProfileRankedItems(
+      getProfileRankedItems(viewedProfile, "movie"),
+      profileSortSettings.view.movie
+    );
+
+    const shows = sortProfileRankedItems(
+      getProfileRankedItems(viewedProfile, "show"),
+      profileSortSettings.view.show
+    );
+
+    movieContainer.innerHTML = movies.length === 0
+      ? `<p class="empty-message">No movies rated yet.</p>`
+      : `<div class="profile-rank-grid">${movies.map((item, index) => createProfileRankTile(item, index, `view-${viewedProfile.id}-movie`)).join("")}</div>`;
+
+    showContainer.innerHTML = shows.length === 0
+      ? `<p class="empty-message">No TV shows rated yet.</p>`
+      : `<div class="profile-rank-grid">${shows.map((item, index) => createProfileRankTile(item, index, `view-${viewedProfile.id}-show`)).join("")}</div>`;
+  }
+
+  function showSaveConfirmation(message) {
+    const toast = document.getElementById("save-toast");
+    const toastText = document.getElementById("toast-text");
+
+    toastText.textContent = message;
+
+    toast.classList.remove("show");
+
+    void toast.offsetWidth;
+
+    toast.classList.add("show");
+
+    setTimeout(() => {
+      toast.classList.remove("show");
+    }, 900);
+  }
+
+  function setupScoreLimit(input) {
+    input.dataset.lastValid = "";
+
+    input.addEventListener("input", () => {
+      let value = input.value;
+
+      value = value.replace(/\D/g, "");
+
+      if (value === "") {
+        input.value = "";
+        input.dataset.lastValid = "";
+        return;
+      }
+
+      const numberValue = Number(value);
+
+      if (numberValue > 100 || value.length > 3) {
+        input.value = input.dataset.lastValid;
+        return;
+      }
+
+      input.value = value;
+      input.dataset.lastValid = value;
+    });
+  }
+
+
+
+  let feedSnapState = {
+    isAnimating: false,
+    lastWheelTime: 0,
+    animationFrame: null
+  };
+
+  function getFeedReviewCards() {
+    const feedContent = document.getElementById("feed-content");
+
+    if (!feedContent) {
+      return [];
+    }
+
+    return Array.from(feedContent.querySelectorAll(".feed-review-card"));
+  }
+
+  function getClosestFeedCardIndex(feedContent, cards) {
+    const feedCenter = feedContent.scrollTop + feedContent.clientHeight / 2;
+    let closestIndex = 0;
+    let closestDistance = Infinity;
+
+    cards.forEach((card, index) => {
+      const cardCenter = card.offsetTop + card.offsetHeight / 2;
+      const distance = Math.abs(cardCenter - feedCenter);
+
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = index;
+      }
+    });
+
+    return closestIndex;
+  }
+
+  function animateFeedScrollTo(feedContent, targetTop, duration = 170) {
+    if (feedSnapState.animationFrame) {
+      cancelAnimationFrame(feedSnapState.animationFrame);
+    }
+
+    const startTop = feedContent.scrollTop;
+    const distance = targetTop - startTop;
+    const startTime = performance.now();
+
+    feedSnapState.isAnimating = true;
+
+    function step(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+
+      feedContent.scrollTop = startTop + distance * eased;
+
+      if (progress < 1) {
+        feedSnapState.animationFrame = requestAnimationFrame(step);
+      } else {
+        feedContent.scrollTop = targetTop;
+        feedSnapState.isAnimating = false;
+        feedSnapState.animationFrame = null;
+      }
+    }
+
+    feedSnapState.animationFrame = requestAnimationFrame(step);
+  }
+
+  function snapFeedToCard(index) {
+    const feedContent = document.getElementById("feed-content");
+    const cards = getFeedReviewCards();
+
+    if (!feedContent || cards.length === 0) {
+      return;
+    }
+
+    const safeIndex = Math.max(0, Math.min(cards.length - 1, index));
+    const card = cards[safeIndex];
+    const targetTop = card.offsetTop - (feedContent.clientHeight - card.offsetHeight) / 2;
+
+    animateFeedScrollTo(feedContent, targetTop, 165);
+  }
+
+  function canNestedCommentPanelScroll(target, deltaY) {
+    const commentsPanel = target.closest?.(".feed-comments-panel");
+
+    if (!commentsPanel) {
+      return false;
+    }
+
+    const scrollTarget = target.closest?.(".comments-list") || commentsPanel.querySelector(".comments-list") || commentsPanel;
+
+    if (!scrollTarget) {
+      return false;
+    }
+
+    const canScrollDown = scrollTarget.scrollTop + scrollTarget.clientHeight < scrollTarget.scrollHeight - 1;
+    const canScrollUp = scrollTarget.scrollTop > 1;
+
+    return deltaY > 0 ? canScrollDown : canScrollUp;
+  }
+
+  function setupFastFeedSnap() {
+    const feedContent = document.getElementById("feed-content");
+
+    if (!feedContent || feedContent.dataset.fastSnapSetup === "true") {
+      return;
+    }
+
+    feedContent.dataset.fastSnapSetup = "true";
+
+    feedContent.addEventListener("wheel", event => {
+      if (currentPage !== "feed" || window.innerWidth <= 1150) {
+        return;
+      }
+
+      if (canNestedCommentPanelScroll(event.target, event.deltaY)) {
+        return;
+      }
+
+      const cards = getFeedReviewCards();
+
+      if (cards.length < 2) {
+        return;
+      }
+
+      event.preventDefault();
+
+      const now = Date.now();
+
+      if (feedSnapState.isAnimating || now - feedSnapState.lastWheelTime < 190) {
+        return;
+      }
+
+      feedSnapState.lastWheelTime = now;
+
+      const currentIndex = getClosestFeedCardIndex(feedContent, cards);
+      const direction = event.deltaY > 0 ? 1 : -1;
+
+      snapFeedToCard(currentIndex + direction);
+    }, { passive: false });
+
+    feedContent.addEventListener("scroll", () => {
+      if (currentPage !== "feed" || window.innerWidth <= 1150 || feedSnapState.isAnimating) {
+        return;
+      }
+
+      clearTimeout(feedContent.feedSnapTimeout);
+
+      feedContent.feedSnapTimeout = setTimeout(() => {
+        const cards = getFeedReviewCards();
+
+        if (cards.length === 0) {
+          return;
+        }
+
+        snapFeedToCard(getClosestFeedCardIndex(feedContent, cards));
+      }, 70);
+    });
+  }
+
+  document.getElementById("menu-button").addEventListener("click", openSidebar);
+  document.getElementById("close-sidebar-button").addEventListener("click", closeSidebar);
+  document.getElementById("sidebar-overlay").addEventListener("click", closeSidebar);
+
+  document.getElementById("close-modal-button").addEventListener("click", closeAuthModal);
+  document.getElementById("login-tab").addEventListener("click", () => setAuthMode("login"));
+  document.getElementById("create-tab").addEventListener("click", () => setAuthMode("create"));
+  document.getElementById("login-submit-button").addEventListener("click", loginProfile);
+  document.getElementById("create-submit-button").addEventListener("click", createProfile);
+
+  document.getElementById("login-password").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      loginProfile();
+    }
+  });
+
+  document.getElementById("create-password").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      createProfile();
+    }
+  });
+
+  document.getElementById("modal-background").addEventListener("click", event => {
+    if (event.target.id === "modal-background") {
+      closeAuthModal();
+    }
+  });
+
+  document.getElementById("title-search").addEventListener("input", event => {
+    selectedItemId = null;
+
+    document.getElementById("rating-form").style.display = "none";
+    document.getElementById("save-rating-button").style.display = "none";
+    document.getElementById("selected-title").style.display = "none";
+
+    const collapseButton = document.getElementById("rating-collapse-button");
+    if (collapseButton) {
+      collapseButton.style.display = "none";
+    }
+
+    showSuggestions(event.target.value);
+  });
+
+  document.getElementById("discover-title-search").addEventListener("input", event => {
+    selectedItemId = null;
+
+    document.getElementById("discover-rating-form").style.display = "none";
+    document.getElementById("discover-save-rating-button").style.display = "none";
+    document.getElementById("discover-selected-title").style.display = "none";
+
+    showDiscoverSuggestions(event.target.value);
+  });
+
+  document.getElementById("user-search").addEventListener("input", event => {
+    showUserSuggestions(event.target.value);
+  });
+
+  document
+    .getElementById("save-rating-button")
+    .addEventListener("click", saveRating);
+
+  document
+    .getElementById("discover-save-rating-button")
+    .addEventListener("click", saveDiscoverRating);
+
+  ratingCategories.forEach(category => {
+    const input = document.getElementById(`${category}-input`);
+    setupScoreLimit(input);
+
+    const discoverInput = document.getElementById(`discover-${category}-input`);
+
+    if (discoverInput) {
+      setupScoreLimit(discoverInput);
+    }
+  });
+
+  const avatarUploadInput = document.getElementById("avatar-upload-input");
+
+  if (avatarUploadInput) {
+    avatarUploadInput.addEventListener("change", handleAvatarFileSelected);
+  }
+
+
+  const avatarCropModal = document.getElementById("avatar-crop-modal");
+  const avatarZoomSlider = document.getElementById("avatar-zoom-slider");
+  const avatarXSlider = document.getElementById("avatar-x-slider");
+  const avatarYSlider = document.getElementById("avatar-y-slider");
+  const avatarCropDragArea = document.getElementById("avatar-crop-drag-area");
+
+  if (avatarCropModal) {
+    avatarCropModal.addEventListener("click", event => {
+      if (event.target.id === "avatar-crop-modal") {
+        closeAvatarCropper();
+      }
+    });
+  }
+
+  if (avatarZoomSlider) {
+    avatarZoomSlider.addEventListener("input", event => {
+      avatarCropState.zoom = Number(event.target.value);
+      drawAvatarCropPreview();
+    });
+  }
+
+  if (avatarXSlider) {
+    avatarXSlider.addEventListener("input", setAvatarOffsetFromSliders);
+  }
+
+  if (avatarYSlider) {
+    avatarYSlider.addEventListener("input", setAvatarOffsetFromSliders);
+  }
+
+  if (avatarCropDragArea) {
+    avatarCropDragArea.addEventListener("pointerdown", event => {
+      if (!avatarCropState.image) {
+        return;
+      }
+
+      avatarCropState.dragging = true;
+      avatarCropState.lastPointerX = event.clientX;
+      avatarCropState.lastPointerY = event.clientY;
+      avatarCropDragArea.setPointerCapture(event.pointerId);
+    });
+
+    avatarCropDragArea.addEventListener("pointermove", event => {
+      if (!avatarCropState.dragging || !avatarCropState.image) {
+        return;
+      }
+
+      const canvas = document.getElementById("avatar-crop-canvas");
+      const rect = avatarCropDragArea.getBoundingClientRect();
+      const scale = canvas ? canvas.width / rect.width : 1;
+
+      const deltaX = (event.clientX - avatarCropState.lastPointerX) * scale;
+      const deltaY = (event.clientY - avatarCropState.lastPointerY) * scale;
+
+      avatarCropState.offsetX += deltaX;
+      avatarCropState.offsetY += deltaY;
+      avatarCropState.lastPointerX = event.clientX;
+      avatarCropState.lastPointerY = event.clientY;
+
+      drawAvatarCropPreview();
+    });
+
+    avatarCropDragArea.addEventListener("pointerup", event => {
+      avatarCropState.dragging = false;
+
+      try {
+        avatarCropDragArea.releasePointerCapture(event.pointerId);
+      } catch {}
+    });
+
+    avatarCropDragArea.addEventListener("pointercancel", () => {
+      avatarCropState.dragging = false;
+    });
+  }
+
+  setupFastFeedSnap();
+  initializeApp();
+</script>
+  
+</body>
+</html>
